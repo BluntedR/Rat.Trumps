@@ -11,9 +11,9 @@ const icons=[
  'M12 12C-1 12 1 1 8 4 7-2 17 1 12 12c0-12 12-11 9-4 5 0 2 8-9 4 12 0 11 12 4 9 0 4-7 2-4-9C12 24 0 21 4 16c-6-1-2-8 8-4Zm0 0L2 22'
 ];
 const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
-let s=null,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=false,audio;
+let s=null,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=Music.effects===0,audio,effectsGain;
 // The main menu owns no match, clock or card deal.
-let onMenu=true,frameId=null,artReady=false;
+let onMenu=true,frameId=null,artReady=false,onlineMode=false;
 const panel=$('modal'),scene=$('scene'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function installArt(){
   const files=['backs/Rat','backs/Magic','heavens/CloudLeft','heavens/CloudRight','heavens/Sky',
@@ -52,14 +52,14 @@ function move(el,frames,ms,delay=0,keep=false){
 }
 function unlock(){
   if(muted)return;
-  try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+  try{if(!audio){audio=new AudioContext();effectsGain=audio.createGain();effectsGain.connect(audio.destination);effectsGain.gain.value=muted?0:Music.effects}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
 }
 document.addEventListener('pointerdown',unlock);
 document.addEventListener('keydown',unlock);
 function tone(hz,end,seconds=.26,delay=0){
   if(!audio||muted)return;
   const start=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
-  osc.connect(gain);gain.connect(audio.destination);osc.type='sine';
+  osc.connect(gain);gain.connect(effectsGain);osc.type='sine';
   osc.frequency.setValueAtTime(hz,start);osc.frequency.exponentialRampToValueAtTime(end,start+seconds);
   gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(.058,start+.02);
   gain.gain.exponentialRampToValueAtTime(.0001,start+seconds);
@@ -70,10 +70,26 @@ const signed=n=>n>0?'+'+n:String(n);
 function soundIcon(){
   const icon=svg('M3 9h4l5-5v16l-5-5H3z '+(muted?'M16 9l6 6M16 15l6-6':'M16 8q4 4 0 8M19 5q7 7 0 14'));
   for(const id of ['sound','landingSound']){
-    $(id).innerHTML=icon;$(id).setAttribute('aria-label',t(muted?'enableSound':'muteSound'));
+    $(id).innerHTML=icon;$(id).setAttribute('aria-label',t(muted?'enableSound':'muteSound'));$(id).title=t(muted?'enableSound':'muteSound');
   }
 }
-function toggleSound(){muted=!muted;soundIcon();unlock();tone(410,520)}
+function setEffectVolume(v){
+  Music.setEffects(v);muted=v===0;
+  if(effectsGain)effectsGain.gain.value=v;
+  soundIcon();unlock();
+}
+function toggleSound(){setEffectVolume(muted?.8:0);tone(410,520)}
+function showAudio(){
+  showModal('<h2>'+t('audioSettings')+'</h2><div class="audio-sliders">'+
+    '<label for="musicVolume">'+t('musicVolume')+' <output id="musicValue">'+Math.round(Music.volume*100)+'%</output></label>'+
+    '<input id="musicVolume" type="range" min="0" max="100" value="'+Math.round(Music.volume*100)+'">'+
+    '<label for="effectVolume">'+t('effectsVolume')+' <output id="effectValue">'+Math.round(Music.effects*100)+'%</output></label>'+
+    '<input id="effectVolume" type="range" min="0" max="100" value="'+Math.round(Music.effects*100)+'"></div>');
+  $('musicVolume').oninput=e=>{Music.setVolume(Number(e.target.value)/100);$('musicValue').textContent=e.target.value+'%'};
+  $('effectVolume').oninput=e=>{setEffectVolume(Number(e.target.value)/100);$('effectValue').textContent=e.target.value+'%'};
+  $('effectVolume').onchange=()=>tone(410,520);
+}
+for(const id of ['landingAudio','gameAudio','onlineAudio'])$(id).onclick=showAudio;
 $('sound').onclick=$('landingSound').onclick=toggleSound;
 function staticLabels(){
   document.documentElement.lang=L.ru?'ru':'en-GB';
@@ -91,6 +107,7 @@ function staticLabels(){
     $('rat'+p).setAttribute('aria-label',t(p?'theirRat':'yourRat'));
   }
   soundIcon();
+  for(const id of ['landingAudio','gameAudio','onlineAudio']){$(id).title=t('audioSettings');$(id).setAttribute('aria-label',t('audioSettings'))}
 }
 // Use the very same face for a played rat and a stolen rat.
 // A preview never highlights an Attribute or lets the player select it.
@@ -124,7 +141,7 @@ function rat(p){
 function hand(p,showFull=false){
   const r=s.recharge[p];
   $('hand'+p).innerHTML=s.hands[p].map((k,i)=>{
-    const avail=!p&&!locked&&Rules.can(s,p,k);
+    const avail=!p&&!locked&&(onlineMode?s.allowed.includes(k):Rules.can(s,p,k));
     if(!k||(i===2&&showFull)){
       if(i===2&&(r.started!==null||showFull))return `<div class="spell potion" aria-label="${t('charge')} ${r.chunks}/3">
         <div class="liquid">${[3,2,1].map(n=>'<div class="chunk '+(r.chunks>=n?'filled':'')+'"></div>').join('')}</div>
@@ -133,7 +150,7 @@ function hand(p,showFull=false){
     }
     const refreshed=i===2&&r.chunks===3?' refreshed':'';
     if(p)return '<button disabled aria-label="'+t('hiddenSpell')+'" class="spell back'+refreshed+'">'+back('Magic')+'</button>';
-    const [name,effect]=sp(k),reason=Rules.availability(s,p,k);
+    const [name,effect]=sp(k),reason=onlineMode&&k==='DoubleDown'&&s.phase==='choose'?'onlineLockedChoice':Rules.availability(s,p,k);
     return `<button class="spell${avail?' available':''}${refreshed}" data-spell="${k}" ${avail?'':'disabled'}><span class="inside">
       <strong>${name}</strong><img alt="" src="${L.art(k)}"><span class="desc">${effect}</span>
       <span class="when">${t(locked&&reason==='ready'?'wait':reason)}</span>
@@ -163,7 +180,7 @@ function render(fullPreview=[]){
     $('deck'+p).textContent=L.count(s.decks[p].length);rat(p);hand(p,fullPreview.includes(p));
   }
   $('play').hidden=locked||!['choose','end'].includes(s.phase);
-  $('play').textContent=t(s.fin?'again':'play');$('play').disabled=locked||(!s.fin&&s.selected<0);
+  $('play').textContent=t(s.fin?'again':'play');$('play').disabled=locked||(!s.fin&&s.selected<0)||(onlineMode&&!s.fin&&!Online.canConfirm());
   $('last').textContent=s.last?outcome(s.last)+' · '+t('net')+': '+who(0)+' '+signed(s.last.plan.deltas[0])+' / '+who(1)+' '+signed(s.last.plan.deltas[1]):'';
   $('law').textContent=s.fin?t('finished'):(s.god?L.god(s.god)+(s.forced>=0?' · '+attr(s.forced):'')+' · ':'')+t(s.low?'lowest':'highest')+(s.double?' · '+t('double'):'');
   let headline='',info='';
@@ -201,7 +218,7 @@ async function heavens(){
    <div class="decree"><div class="kicker">${t('divine')}</div><h2>${L.god(s.god)}</h2><p>${decree()}</p></div>`;
   const part=k=>scene.querySelector('.'+k);
   await Promise.all([...scene.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
-  scene.hidden=false;tone(98,196,2.4);tone(293,440,2.2,.4);
+  scene.hidden=false;Music.cue();tone(98,196,2.4);tone(293,440,2.2,.4);
   const clouds=side=>move(part(side<0?'leftCloud':'rightCloud'),[
     {transform:'translateX('+(-side*40)+'%)'},{transform:'translateX('+(side*33)+'%)'}],3000,0,true);
   await Promise.all([clouds(-1),clouds(1),move(scene,[{opacity:0},{opacity:1}],1500),
@@ -210,11 +227,11 @@ async function heavens(){
     move(part('decree'),[{opacity:0},{opacity:1}],400,2600,true)]);
   await move(part('god'),[{transform:'none'},{transform:'translateY(-1.6%)'},{transform:'none'}],5000);
   await Promise.all([move(scene,[{opacity:1},{opacity:0}],1000),move(part('god'),[{transform:'none'},{transform:'translateY(-35%)'}],1000)]);
-  scene.hidden=true;scene.innerHTML='';
+  Music.endCue();scene.hidden=true;scene.innerHTML='';
 }
-async function spell(p,k){
+async function spell(p,k,remote=null){
   lock();
-  const slot=$('hand'+p).children[s.hands[p].indexOf(k)],r=slot.getBoundingClientRect();
+  const slot=$('hand'+p).children[(remote?remote.slot:s.hands[p].indexOf(k))],r=slot.getBoundingClientRect();
   const [name,effect]=sp(k);
   tone(300,770,.45);tone(740,970,.47,.25);
   await move(slot,[{filter:'brightness(1)'},{filter:'brightness(1.9)'}],180);
@@ -229,17 +246,20 @@ async function spell(p,k){
   await move(relic,[{opacity:1},{opacity:1}],2400);
   await move(relic,[{transform:'scale(1)',opacity:1},{transform:'scale(1.05)',opacity:0}],500);
   scene.hidden=true;scene.innerHTML='';
-  const effectResult=Rules.cast(s,p,k);
+  const effectResult=remote?{stolen:remote.stolen}:Rules.cast(s,p,k);
+  if(remote)s=remote.after;
   // Behind the overlay the counters keep their old values until the actual rat arrives.
   if(effectResult.stolen)await revealStolen(p,effectResult.stolen);
   render();
   if(effectResult.stolen)await Promise.all([pulseDeck(p,1),pulseDeck(1-p,-1)]);
   if(k==='Foresight'){
-    glimpse=p===0;render();
+    glimpse=p===0;
+    if(remote&&p===0)s.decks[1][0]=remote.peek;
+    render();
     $('status').textContent=p?t('studying'):sp(k)[0];
     $('note').textContent=p?t('twoSeconds'):t('remember');
     await move($('rat'+(1-p)),[{filter:'brightness(1.2)'},{filter:'brightness(1)'}],2000);
-    glimpse=false;render();
+    glimpse=false;if(remote&&p===0)s.decks[1][0]=null;render();
   }
   if(k==='Reinforcements')await draw([p]);
 }
@@ -302,10 +322,10 @@ async function confirmAttribute(){
   if(locked||s.phase!=='choose'||s.selected<0)return;
   lock();await enterReaction();
 }
-async function reveal(){
+async function reveal(remote=null){
   lock();
   await move($('rat1'),[{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],195);
-  Rules.resolve(s);render();
+  if(remote)s=remote;else Rules.resolve(s);render();
   await move($('rat1'),[{transform:'rotateY(-90deg)'},{transform:'rotateY(0)'}],195);
   if(s.outcome.base.includes(69)){
     const names=s.outcome.base.map((n,p)=>n===69?who(p):'').filter(Boolean).join(' / ');
@@ -319,7 +339,7 @@ async function reveal(){
     scene.hidden=true;scene.innerHTML='';
   }
   tone(435,s.winner===0?810:s.winner===null?435:215,.38);
-  await autoSpell();resume();
+  if(!onlineMode){await autoSpell();resume();}
 }
 // Each physical card has its own flight, including hidden extra stakes and the draw pile.
 async function flyHidden(from,to,delay){
@@ -343,7 +363,7 @@ async function pulseDeck(p,n){
 function potTarget(){
   return !$('drawPile').hidden&&$('drawPile').getBoundingClientRect().width>0?$('drawPile'):$('pot');
 }
-async function collect(){
+async function collect(remote=null){
   lock();
   const plan=Rules.settlement(s),portraits=s.decks.map(d=>d[0]),record={outcome:s.outcome,selected:s.selected,winner:s.winner,plan};
   const oldCharge=s.recharge.map(r=>r.chunks),oldPot=s.pot.length;
@@ -367,7 +387,7 @@ async function collect(){
     for(const a of el.getAnimations())if(!a.effect?.pseudoElement)a.cancel();
     el.style.visibility='hidden';
   }
-  Rules.collect(s);s.last=record;
+  if(remote)s=remote;else {Rules.collect(s);s.last=record;}
   const full=[0,1].filter(p=>oldCharge[p]===2&&s.recharge[p].chunks===3);
   render(full);
   const feedback=plan.deltas.map((n,p)=>pulseDeck(p,n));
@@ -389,29 +409,33 @@ async function collect(){
   }
   if(s.god)await heavens();
   for(const p of [0,1])$('rat'+p).style.visibility='';
-  await draw([0,1]);await enterRound();
+  await draw([0,1]);if(!onlineMode)await enterRound();
 }
 async function ending(portraits){
   const w=s.finalWinner,card=portraits[w<0?0:w];
+  Music.setScene(w===0?'victory':w===1?'defeat':'draw');
   scene.className='ending '+(w===0?'victory':w===1?'defeat':'drawn');
   scene.hidden=false;
   scene.innerHTML=`<div class="ending-glow"></div><div class="particles">${Array.from({length:32},(_,i)=>'<i style="--x:'+((i*37)%100)+'%;--delay:'+((i%8)*.16)+'s;--drift:'+((i%7-3)*20)+'px"></i>').join('')}</div>
     <div class="end-panel"><div class="kicker">${t('finished')}</div><h2>${t(w===0?'matchWin':w===1?'matchLoss':'matchDraw')}</h2>
     <div class="end-portrait"><img src="${card.file}" alt="${L.card(card,'name')}"></div><p>${t(w<0?'bothEmpty':'allCaptured')}</p>
     <div class="end-counts"><div>${who(0)}<b>${s.decks[0].length}</b></div><div>${who(1)}<b>${s.decks[1].length}</b></div>${s.pot.length?'<div>'+t('pot')+'<b>'+s.pot.length+'</b></div>':''}</div>
-    <div class="end-actions"><button id="endAgain" class="end-again">${t('again')}</button><button id="endMenu" class="end-menu">${t('mainMenu')}</button></div></div>`;
+    <div class="end-actions"><button id="endAgain" class="end-again">${t('again')}</button><button id="endMenu" class="end-menu">${t('mainMenu')}</button><button id="endAudio" class="end-menu audio-button" aria-label="${t('audioSettings')}" title="${t('audioSettings')}">♫</button></div></div>`;
+  scene.querySelector('#endAudio').onclick=showAudio;
   const panel=scene.querySelector('.end-panel');
   if(w===0){[392,494,587,784,880].forEach((n,i)=>tone(n,n*1.04,.55,i*.16))}
   else if(w===1){tone(196,98,1.3);tone(147,73,1.5,.4)}
   else tone(330,330,.7);
   await move(panel,[{opacity:0,transform:'scale(.84) translateY(28px)'},{opacity:1,transform:'none'}],1200);
   // The result never disappears on a timer; it stays until a new deal.
+  if(onlineMode){Online.endButtons();return;}
   resume();
   scene.querySelector('#endAgain').onclick=()=>{scene.hidden=true;scene.innerHTML='';start()};
   scene.querySelector('#endMenu').onclick=returnHome;
   scene.querySelector('#endAgain').focus({preventScroll:true});
 }
 async function start(){
+  Music.setScene('battle');
   // Only an explicit Play Solo or confirmed new deal reaches this function.
   if(onMenu){
     onMenu=false;$('landing').hidden=true;$('gameScreen').hidden=false;
@@ -429,17 +453,19 @@ async function start(){
 $('rat0').onclick=e=>{
   const b=e.target.closest('button');
   if(onMenu||locked||!b||b.disabled||s.phase!=='choose')return;
-  s.selected=Number(b.dataset.stat);tone(345,395,.09);render();
+  s.selected=Number(b.dataset.stat);if(onlineMode)Online.select(s.selected);tone(345,395,.09);render();
   $('rat0').querySelector('[data-stat="'+s.selected+'"]').focus({preventScroll:true});
 };
 $('hand0').onclick=async e=>{
   const k=e.target.closest('button')?.dataset.spell;
+  if(onlineMode){if(!onMenu&&!locked&&s.allowed.includes(k))Online.cast(k);return;}
   if(onMenu||locked||!Rules.can(s,0,k))return;
   const saved=task?{phase:s.phase,remaining,duration}:null;
   await spell(0,k);resume(saved);
 };
-$('play').onclick=()=>{if(!onMenu&&!locked)s.fin?start():confirmAttribute()};
+$('play').onclick=()=>{if(onlineMode){Online.choose();return;}if(!onMenu&&!locked)s.fin?start():confirmAttribute()};
 function returnHome(){
+  Music.setScene('menu');
   stop();onMenu=true;s=null;locked=false;glimpse=false;
   if(frameId!==null){cancelAnimationFrame(frameId);frameId=null}
   scene.hidden=true;scene.innerHTML='';
@@ -450,19 +476,30 @@ function showModal(html,action=null,confirmLabel='deal'){
   $('inside').innerHTML=html;$('yes').hidden=!action;$('yes').textContent=t(confirmLabel);
   $('close').textContent=t(action?'cancel':onMenu?'back':'resume');
   $('yes').onclick=()=>{if(action){panel.close();action()}};
-  panel.showModal();pauseAnimations();
+  if(!panel.open)panel.showModal();pauseAnimations();
 }
-panel.onclose=resumeAnimations;$('close').onclick=()=>panel.close();
-$('restart').onclick=()=>{if(!onMenu&&!locked)showModal('<h2>'+t('newQuestion')+'</h2><p>'+t('newWarning')+'</p>',start)};
-$('home').onclick=()=>{if(!onMenu&&!locked)showModal('<h2>'+t('leaveQuestion')+'</h2><p>'+t('newWarning')+'</p>',returnHome,'leaveMatch')};
-const showRules=()=>showModal(`<h2>${t('how')}</h2><p>${t('rulesStart')}</p><p>${t('rulesDraw')}</p><p>${t('rulesNoice')}</p>
-  <h3>${t('ratMagic')}</h3><p>${t('rulesMagic')}</p><p>${t('rulesCharge')}</p>
+panel.onclose=()=>{panel.classList.remove('gallery-view');$('modalButtons').hidden=false;$('inside').innerHTML='';resumeAnimations()};
+function showGallery(e){
+  e?.preventDefault();
+  showModal('<iframe title="'+t('cardGallery')+'" id="galleryFrame" src="Gallery.html?lang='+(L.ru?'ru':'en')+'&embedded=1"></iframe>');
+  panel.classList.add('gallery-view');$('modalButtons').hidden=true;
+}
+$('landingGallery').onclick=showGallery;
+// Only messages from our own gallery iframe can close this overlay.
+if(typeof window!=='undefined')window.addEventListener('message',e=>{
+  const frame=$('galleryFrame');
+  if(frame&&e.source===frame.contentWindow&&e.data==='rat-gallery-back')panel.close();
+});$('close').onclick=()=>panel.close();
+$('restart').onclick=()=>{if(onlineMode)return;if(!onMenu&&!locked)showModal('<h2>'+t('newQuestion')+'</h2><p>'+t('newWarning')+'</p>',start)};
+$('home').onclick=()=>{if(onlineMode){Online.confirmLeave();return;}if(!onMenu&&!locked)showModal('<h2>'+t('leaveQuestion')+'</h2><p>'+t('newWarning')+'</p>',returnHome,'leaveMatch')};
+const showRules=()=>{showModal(`<h2>${t('how')}</h2><p>${t('rulesStart')}</p><p>${t('rulesDraw')}</p><p>${t('rulesNoice')}</p>
+  <h3>${t('ratMagic')}</h3><p>${t(onlineMode?'onlineMagicRules':'rulesMagic')}</p><p>${t('rulesCharge')}</p>
   <ul>${Object.keys(spells).map(k=>{const [name,effect,when]=sp(k);return '<li><strong>'+name+'</strong> · '+effect+' '+when+'</li>'}).join('')}</ul>
   <p>${t('rulesPick')}</p><h3>${t('divine')}</h3><p>${t('rulesGods')}</p>
-  <p><a href="Gallery.html?lang=${L.ru?'ru':'en'}" target="_blank" rel="noopener">${t('gallery')}</a></p><p>${t('solo')}</p>`);
+  <p><a href="Gallery.html?lang=${L.ru?'ru':'en'}" id="rulesGallery">${t('gallery')}</a></p><p>${t('onlineRule')}</p><p>${t('solo')}</p>`);$('inside').querySelector('#rulesGallery').onclick=showGallery};
 $('help').onclick=$('landingRules').onclick=showRules;
-function toggleLanguage(){if(locked||panel.open)return;L.toggle();staticLabels();if(!onMenu){render();if(task)timerLabel()}}
+function toggleLanguage(){if(locked||panel.open)return;L.toggle();staticLabels();if(!onMenu){render();if(task)timerLabel()}if(onlineMode)Online.labels()}
 $('language').onclick=$('landingLanguage').onclick=toggleLanguage;
-$('landingPlay').onclick=()=>{if(onMenu&&!panel.open)start()};
+$('landingPlay').onclick=()=>{if(onMenu&&!onlineMode&&!panel.open)start()};
 // A fresh visit only displays the menu. Do not start a match or a clock here.
 staticLabels();

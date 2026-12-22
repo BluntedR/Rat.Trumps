@@ -8,7 +8,8 @@ const Language=(()=>{
     ratMagic:['Rat Magic','Крысиная магия'],you:['You','Вы'],opponent:['Opponent','Соперник'],
     rules:['Rules','Правила'],newMatch:['New match','Новая игра'],resume:['Resume','Продолжить'],
     cancel:['Cancel','Отмена'],deal:['Deal again','Новая раздача'],language:['Switch to Russian','Переключить на английский'],
-    enableSound:['Enable sound','Включить звук'],muteSound:['Mute sound','Выключить звук'],
+    enableSound:['Enable sound effects','Включить звуковые эффекты'],muteSound:['Mute sound effects','Выключить звуковые эффекты'],
+    audioSettings:['Audio settings','Настройки звука'],musicVolume:['Music volume','Громкость музыки'],effectsVolume:['Sound effects','Звуковые эффекты'],
     round:['Round','Раунд'],pot:['Draw pile','Банк ничьих'],rat:['rat','крыса'],rats:['rats','крыс'],
     drawPile:['Draw pile','Банк ничьих'],cards:['cards','карт'],vs:['VS','ПРОТИВ'],
     hiddenSpell:['Hidden Rat Magic card','Скрытая карта крысиной магии'],yourMagic:['Your Rat Magic','Ваша крысиная магия'],
@@ -59,7 +60,25 @@ const Language=(()=>{
     rulesCharge:['After all three spells are spent, the bottom slot becomes a potion. Each of the next three completed rounds fills one segment. Once full, a new random spell is revealed to its owner. Casting it drains the potion and starts this cycle again. The top two slots stay spent.','Когда все три заклинания потрачены, нижняя ячейка превращается в зелье. Каждый из следующих трёх завершённых раундов заполняет один сегмент. После заполнения владельцу открывается новое случайное заклинание. Применение опустошает зелье и запускает цикл заново. Две верхние ячейки остаются пустыми.'],
     rulesGods:['After every five completed rounds, a Rat God intervenes for one round. Lunaris favours the lowest Attribute. Thanek doubles both stakes if possible. Verminus chooses the Attribute automatically, overriding the leader. Sabotage and Foresight cannot change a divine choice.','После каждых пяти завершённых раундов бог вмешивается на один раунд. Лунарис отдаёт победу меньшему значению. Танек удваивает обе ставки, если возможно. Верминус сам выбирает параметр независимо от очереди. Саботаж и Предвидение не меняют божественный выбор.'],
     rulesPick:['Pickpocket reveals the actual stolen rat for three seconds before it flies into the new deck. It never steals the active rat or a committed extra stake. Royal Challenge affects only the next round.','Карманник показывает украденную карту в течение трёх секунд, прежде чем она переместится в новую колоду. Он не крадёт активную крысу или уже назначенную дополнительную ставку. Королевский вызов действует только на следующий раунд.'],
-    solo:['Rat Trumps Plus · Solo v0.9','Rat Trumps Plus · Одиночная игра v0.9']
+    solo:['Rat Trumps Plus · v1.1','Rat Trumps Plus · v1.1'],
+    playOnline:['Play Online','Играть онлайн'],onlineTitle:['Play Online','Играть онлайн'],
+    createRoom:['Create room','Создать комнату'],joinRoom:['Join room','Войти'],roomCode:['Room code','Код комнаты'],
+    copyInvite:['Copy invite link','Копировать приглашение'],readyOnline:['Ready to play','Готов к игре'],
+    onlineHelp:['Share the invite with your opponent. Both players choose Ready to play.','Отправьте приглашение сопернику. Оба игрока нажимают «Готов к игре».'],
+    onlineChecking:['Connecting to the match server…','Подключение к серверу…'],onlineConnected:['Server connected','Сервер подключён'],
+    onlineWaiting:['Waiting for your opponent…','Ожидание соперника…'],onlineReady:['Ready','Готов'],onlineHere:['Connected','Подключён'],
+    onlineOffline:['Disconnected — match paused','Нет связи — игра приостановлена'],onlineReconnecting:['Reconnecting…','Переподключение…'],
+    onlineOpening:['Magic window — choose shortly','Окно магии — скоро выбор'],onlineChoice:['Time to choose an Attribute','Время выбрать параметр'],onlineLockedChoice:['After choice is locked','После фиксации выбора'],onlineMagicRules:['Three spells each. Both players may play at most one available spell per round. Lit cards say Play now. The shared clock waits for both players to finish each animation.','По три заклинания. Каждый игрок может сыграть не более одного доступного заклинания за раунд. На подсвеченных картах написано «Сыграть сейчас». Общий таймер ждёт окончания обеих анимаций.'],
+    onlineSync:['Waiting for both animations…','Ожидание обеих анимаций…'],onlineCopied:['Invite copied','Приглашение скопировано'],onlineCopyFallback:['Share this link:','Поделитесь этой ссылкой:'],
+    onlineLeft:['The other player left. Return to the menu.','Соперник вышел. Вернитесь в меню.'],
+    onlineNoServer:['Match server unavailable. Open the hosted PHP version of the game.','Сервер недоступен. Откройте версию игры на PHP-хостинге.'],
+    onlineNoRoom:['Room expired or does not exist.','Комната не найдена или устарела.'],onlineFull:['Room is full or the match already started.','Комната занята или игра уже началась.'],
+    onlineBadCode:['Enter a valid six-character room code.','Введите правильный код комнаты из 6 символов.'],
+    onlineUnavailable:['That action is no longer available.','Это действие уже недоступно.'],onlineServerFull:['Server busy. Try again later.','Сервер занят. Попробуйте позже.'],
+    onlineLeaveQuestion:['Leave this online match?','Выйти из этой онлайн-игры?'],
+    onlineRule:['Online: both players can cast available magic before the choice. The leader has 45 seconds; after the first 3 seconds they can confirm. On timeout, the first unblocked Attribute is selected. Double Down is played after the choice is locked. Both animations pause the shared timer. Rules do not pause an active online timer.','Онлайн: оба игрока могут сыграть доступную магию до выбора. У ведущего 45 секунд; подтвердить выбор можно через первые 3 секунды. По истечении времени выбирается первый незаблокированный параметр. Двойная ставка играется после фиксации выбора. Общий таймер ждёт завершения обеих анимаций. Правила не останавливают активный онлайн-таймер.'],
+    onlineRematch:['Ready for rematch','Готов к реваншу'],onlinePeerReady:['Opponent is ready for a rematch','Соперник готов к реваншу'],onlineWaitingReady:['Waiting for opponent to be ready','Ожидание готовности соперника'],
+    onlineSessionExpired:['Your room has expired. Create or join a new room.','Ваша комната устарела. Создайте новую или войдите в другую.']
   };
   const statRu=['Сила','Интеллект','Ловкость','Защита','Магия','Удача'];
   const spellRu={

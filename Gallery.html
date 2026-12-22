@@ -15,6 +15,9 @@ h1{font-size:clamp(38px,6vw,78px);font-weight:normal;line-height:1;margin:8px 0 
 #sub{color:var(--gold);text-transform:uppercase;letter-spacing:.25em}
 #sub:before,#sub:after{content:"✧";padding:0 12px}
 #lang{position:absolute;top:15px;right:0}
+#backMenu{position:absolute;top:15px;left:0;color:var(--gold);font:600 13px system-ui,sans-serif;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:#141b25}
+#backMenu:focus-visible,#backMenu:hover{outline:1px solid var(--gold)}
+@media(max-width:600px){header{padding-top:65px}}
 nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 0 26px}
 button{color:inherit;background:#141b25;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 16px;font:inherit}
 button:hover,button:focus-visible,button[aria-pressed=true]{color:var(--gold);outline:1px solid var(--gold);outline-offset:2px}
@@ -43,7 +46,7 @@ dialog button{font-size:20px;padding:4px 12px}
 }
 </style>
 <main>
-<header><button id="lang" type="button">Русский</button><h1>Rat Trumps</h1><div id="sub"></div></header>
+<header><a id="backMenu" href="index.html">← Back</a><button id="lang" type="button">Русский</button><h1>Rat Trumps</h1><div id="sub"></div></header>
 <nav></nav><div id="grid"></div>
 </main>
 <dialog id="viewer" aria-labelledby="name">
@@ -382,6 +385,7 @@ function paint(){
  document.documentElement.lang=ru?'ru':'en';
  $('#sub').textContent=ru?'Базовый набор · 32 карты':'Base pack · 32 portraits';
  $('#lang').textContent=ru?'English':'Русский';
+ $('#backMenu').textContent=ru?'← Назад':'← Back';
  $('nav').replaceChildren();
  for(let i=-1;i<5;i++){
   const group=rats.filter(x=>i<0||x.rarity===tiers[i]);
@@ -397,7 +401,7 @@ function paint(){
  shown.forEach((x,i)=>{
   const b=document.createElement('button');
   b.className='tile';b.style.setProperty('--t',colour(x));
-  b.innerHTML='<img alt="" src="'+x.file+'"><small>'+x.id+' · '+label(x,'rarity')+'</small><b>'+label(x,'name')+'</b><span>'+label(x,'role')+'</span>';
+  b.innerHTML='<img loading="lazy" alt="" src="'+x.file+'"><small>'+x.id+' · '+label(x,'rarity')+'</small><b>'+label(x,'name')+'</b><span>'+label(x,'role')+'</span>';
   b.onclick=()=>{show(i);$('#viewer').showModal()};
   $('#grid').append(b);
  });
@@ -409,6 +413,7 @@ function show(index){
  $('#name').textContent=x.id+' · '+label(x,'name');
  $('#role').textContent=label(x,'role')+' · '+label(x,'rarity');
 }
+$('#backMenu').onclick=e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage('rat-gallery-back','*')}};
 $('#lang').onclick=()=>{ru=!ru;paint()};
 $('#close').onclick=()=>$('#viewer').close();
 $('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1);

@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,n
 const ids={},durations=[],scenes=[],sceneClasses=[],urls=new Set(),storage=new Map();let cb=null,time=0,holdDuration=null,held=null,rafId=0;
 class Element{
   constructor(){
-    this.style={setProperty(){},removeProperty(){}};this.classList={add(){}};
+    this.style={setProperty(){},removeProperty(){}};this.classList={add(){},remove(){}};
     this.dataset={};this.children=[];this.hidden=false;this.open=false;this.disabled=false;
   }
   set innerHTML(html){
@@ -48,7 +48,7 @@ const env=vm.createContext({document,Image:Element,innerWidth:1920,innerHeight:1
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   requestAnimationFrame:f=>{cb=f;return ++rafId},cancelAnimationFrame:()=>{cb=null},performance:{now:()=>time},matchMedia:()=>({matches:false})});
 const run=code=>vm.runInContext(code,env);
-for(const name of ['pack.js','rules.js','language.js','game.js'])run(read(name));
+for(const name of ['pack.js','rules.js','language.js','music.js','game.js'])run(read(name));
 const flush=()=>new Promise(r=>setImmediate(r));
 async function advance(ms){for(let i=0;i<ms;i+=100){time+=100;if(cb)cb(time)}await flush()}
 function select(i){const target=ids.rat0.children.find(e=>e.dataset.stat===String(i));assert(target&&!target.disabled);ids.rat0.onclick({target})}

@@ -1,35 +1,86 @@
-# Rat Trumps Plus — v0.9
+# Rat Trumps Plus — v1.1
 
-Original illustrated rat card game for one player against the AI.
+Original illustrated rat card game: solo against the AI or private online matches with a friend.
 
 [Русская версия правил и инструкции](README-RU.md)
 
+## v1.1 — Atmosphere and gallery
+
+- Six original, locally hosted fantasy tracks: Moonlit Hall (menu/lobby), The Rat Court (match), The Heavens (divine intervention), Crowned (victory), Fallen Crown (defeat) and An Unfinished Tale (draw).
+- The first click or key press enables music, subject to browser autoplay policies. Tracks load on demand and pause in a hidden tab. Divine music temporarily lowers the match music; all audio is independent of gameplay and network acknowledgements.
+- Use the musical-note button for independent music and sound-effects volume; zero silences that channel. Settings are remembered locally. The speaker button toggles effects only.
+- Gallery opens inside the current tab with a back arrow and does not discard a solo match. Online rules and gallery do not pause the shared timer.
+- No changes to card Attributes, rules, PHP, or the multiplayer protocol (still 1.0). Both players can update independently.
+- Audio is generated from original melodies and mathematical instruments; no external audio service, samples or music downloads are required beyond the bundled MP3s.
+
+**Upgrade Rat House:** upload the complete contents into the existing `RatTrumps/` folder, including `music/`. Open the game and refresh. Do not delete your hosting match-storage directory.
+
 ## Play
 
-Extract the complete ZIP and open `index.html` in a modern browser.
-For GitHub Pages, copy the complete contents into the repository root,
-including every subfolder. If you have the small v0.9 splash update,
-extract it over the existing v0.8 files, retaining all other files
-and artwork. No installation or server is required.
+### Solo (unchanged)
 
-The title screen opens first. Read **How to play**, open the **Card Gallery**,
-or select **Play Solo** to deal the cards and start a match. No match,
-opponent action, spell or gameplay clock starts before that button.
+Extract the complete ZIP. Open `index.html` in a modern browser, or upload
+the files to GitHub Pages as before. No PHP server is needed for solo play.
 
-Choose **RU / EN** to switch languages. The preference is remembered where
-browser storage is available. The speaker button toggles sound.
-**Rules** opens the rules and pauses the game. **New match** asks for
-confirmation; **Menu** asks before abandoning an unfinished match.
-The final result has a Main menu button. Refreshing returns to the splash
-screen without starting a new deal. Use the illustrated
-[gallery](Gallery.html) to browse the original 32 rats.
+The splash screen opens first. Select **Play Solo**, read the rules or
+browse the gallery before dealing. RU / EN, the speaker toggle (sound effects) and the musical-note audio settings work in both modes. Preferences are local to each browser.
+
+### Multiplayer on your existing hosting
+
+1. In your hosting file manager, create a new folder called
+   `Test/RatTrumps` alongside the existing `Test/rat-connect.php` connection test.
+2. Upload and extract the contents of the complete v1.1 ZIP into that folder
+   (including `art/`, `music/`, all HTML/CSS/JS, `rat-game.php` and `rat-stats.php`).
+   The `tests/` directory and documentation are optional for the website.
+   Ensure the files are directly inside RatTrumps, not a second nested folder.
+3. Open `https://repairit4u.co.uk/Test/RatTrumps/` if HTTPS is configured.
+   If your hosting only offers HTTP, first enable its SSL certificate before
+   using multiplayer regularly. An HTTP-only connection does not protect
+   the temporary room session tokens from network interception.
+4. Choose **Play Online → Create room**. Copy your invitation or share the
+   six-character room code. Your sister opens the same hosted game, selects
+   **RU** if desired and joins the room.
+5. Both players click **Ready to play**. The first leader is randomly chosen.
+   Both see their own rat on the left. There is no AI in this mode.
+
+PHP 7.4+ is supported by the code; an actively supported PHP 8 release is
+recommended. The production API and game page must share the same origin;
+no CORS or external multiplayer service is required. GitHub Pages cannot
+execute PHP, so use the hosted copy for online play and keep your GitHub
+Pages copy for solo. The old connection test is untouched.
+
+### How online play differs from solo
+
+- A private six-character room code and separate per-player session tokens
+  identify the room. No account is necessary. A third player cannot join
+  an occupied room. The PHP server deals one shared pack, validates each
+  action and owns all random events. Only your top rat, your own magic,
+  and public information reach your browser before the reveal.
+- Both players have a 45-second choice window; the leader can select at once
+  but confirm only after the first three seconds, giving the rival a chance
+  to cast early magic. On timeout, the first unblocked Attribute is chosen.
+  The opponent never gets a separate AI-choice button.
+- Both players can use available magic, one per player per hand. Double Down
+  can be played once the Attribute is locked (or divinely chosen). A 7-second
+  reaction window is used when a spell is available; otherwise the reveal
+  proceeds quickly. A losing player can cast Royal Challenge in the result
+  window. All existing spells, the three-segment refill and Rat Gods remain.
+- Every spell, NOICE, divine intervention and collection uses the existing
+  animations. The shared clock does not advance until both browsers finish
+  the event. A closed or hidden browser can therefore hold up an animation.
+  Rules does not pause an active online choice window.
+- Refresh the same tab to reconnect to the room. If the opponent's heartbeat
+  is absent for 15 seconds, the timer stops while the server waits for them.
+  A completed game offers a rematch when both players agree. Leaving the room
+  explicitly ends the active match. Inactive rooms expire after two hours.
+  There is no room recovery after browser session storage is cleared.
 
 ## The rules
 
 - A single deck of 32 unique rats is shuffled and split into two decks of 16.
-  The player chooses first; the opponent's top rat is normally hidden.
+  In solo, the player chooses first; online the first leader is random. The opponent's top rat is normally hidden.
 - Select an Attribute, then press **Play Attribute**. You can revise the
-  choice until confirming. The opponent selects and plays automatically.
+  choice until confirming. In solo the AI selects and plays automatically; online your opponent chooses for themselves.
 - Highest Attribute wins by default. The winner takes both played rats
   and chooses the next Attribute. Captured cards are shuffled within
   the captured group before going under the winner's deck.
@@ -58,20 +109,20 @@ Each player starts with three different magic cards. At most one spell
 per player may be cast in a round, including on the opponent's turn if
 its timing permits. Available cards glow and say **Play now**.
 Unavailable cards show why. The bar under the table shows the remaining
-time. Before your own selection there is no decision timer. On the
+time. In solo, before your own selection there is no decision timer. On the
 opponent's selection there are five seconds, on divine selection six,
 and on a confirmed choice seven seconds to react. After an ordinary
 result there are 2.2 seconds to see the result or six seconds if a
 player-side result spell is available. A spell stops the active timer;
 its illustration and effect remain still for 2.4 seconds. The
 remaining decision time resumes if the spell did not change phase.
-Rules and hidden browser tabs pause play.
+In solo, Rules and hidden browser tabs pause play. For online timing, see the multiplayer section above.
 
 | Spell | Effect | When |
 | --- | --- | --- |
 | Blood Moon | Lowest Attribute wins (except NOICE). | Before the choice is locked. |
 | Foresight | Reveal the opposing rat for two seconds. | Before your own choice is locked. Not for a divine choice. |
-| Double Down | Win two of their rats or lose two. Both players commit an extra rat. | Once an Attribute is selected, if enough rats remain and not already doubled. |
+| Double Down | Win two of their rats or lose two. Both players commit an extra rat. | Once an Attribute is selected (locked in online play), if enough rats remain and not already doubled. |
 | Pickpocket | Steal one random hidden rat from the opposing deck. Never steals the active rat or a committed extra stake. The stolen rat is revealed for three seconds before it flies into the receiving deck. | Before the choice is locked, if there is a spare rat. |
 | Sabotage | Force a rival to choose a different Attribute. | After their choice, before reveal; not on a divine choice or if already blocked. |
 | Reinforcements | Put your active rat at the bottom and bring up the next one. | Before the choice is locked, with another rat available. |
@@ -103,12 +154,24 @@ for five seconds after arrival. Each god has a distinctive atmosphere.
 - **Verminus (emerald and violet):** a random Attribute is automatically selected for both
   players. Foresight and Sabotage cannot alter it.
 
+## v1.0 changes — multiplayer
+
+- Private create/join/ready lobby, shareable invitations, independent language
+  settings, reconnection, departure feedback and mutual rematch.
+- Server-owned shared matches with validated turn, spell and reveal phases,
+  private session tokens, locked atomic room storage outside the website.
+- Both players use the same illustrations, card rarities, original Attributes,
+  God events, 69 bonus, steal animations, draw pile and refill system.
+- Shared animation acknowledgements and server clock; no AI in online play.
+- Solo rules, deck, artwork and animations remain unchanged from v0.9.
+- Added PHP, simulated two-client logic tests and a browser test fixture.
+
 ## v0.9 changes — splash-screen update
 
 - Main menu with the existing Ember King and Lunara artwork, Play Solo,
   How to play, Card Gallery, language selection and sound controls.
 - No deck is generated, opponent acts, spell is cast or gameplay clock
-  is started before Play Solo.
+  is started before choosing a play mode.
 - Read rules and browse the gallery without a match running.
 - Return to the main menu from a match (with confirmation) or from its
   final result. Refreshing now opens the menu rather than auto-dealing.
@@ -160,11 +223,16 @@ for five seconds after arrival. Each god has a distinctive atmosphere.
 | `pack.js` | Fixed bilingual roster and Attributes |
 | `rules.js` | Independent engine: deals, spells, recharge, capture and AI |
 | `language.js` | English and Russian display strings |
-| `game.js` | UI, clock, animations and sound |
+| `game.js` | UI, solo clock, reusable animations and sound |
+| `online.js` / `online.css` | Online lobby, connection, mirrored table and sync |
+| `rat-game.php` / `rat-stats.php` | Private authoritative PHP API and fixed Attributes |
 | `Gallery.html`, `characters.json`, `characters.csv` | Original bilingual art catalogue (metadata only) |
 | `art/` | All 48 supplied WebP files, unchanged |
 | `tests/check.cjs` | Rule and card-conservation regression tests |
 | `tests/flow.cjs` | Controller integration tests using simulated DOM and time |
+| `tests/server.php` | CLI-only PHP API and game rules test suite |
+| `tests/online-flow.cjs` | Two independent simulated clients |
+| `tests/mock-server.cjs` / `tests/online-browser.py` | Test-only API mock and optional real-browser checks |
 
 ## Regression checks
 
@@ -173,6 +241,8 @@ From the extracted folder with Node.js:
 ```sh
 node tests/check.cjs 1000
 node tests/flow.cjs
+node tests/online-flow.cjs
+php tests/server.php
 ```
 
 The first command verifies the rarity limits, all number comparisons,
@@ -184,9 +254,28 @@ English/Russian text, spell availability, exact stolen-card identity, all three
 divine themes and 25 complete matches.
 These checks do not replace a real browser visual and audio playtest.
 
+The online controller test exercises separate English/Russian sessions,
+private views, both players casting magic, card transfer, doubled stakes,
+victory/defeat, rematch, refresh and peer departure against a test-only API
+mock. The PHP CLI test is independent and can be run on a PHP machine.
+The optional real browser test needs Python Playwright and working Chromium.
+
+### v1.0 testing status
+
+The solo engine and simulated controller tests and the two-client mock
+integration test passed in the build environment. The PHP and Chromium
+executables were unavailable, so the real PHP suite and browser visual
+integration could not be executed there. The previously deployed
+`rat-connect.php` two-way connectivity test passed, but this is not a
+full test of the new API. First deploy to the separate Test/RatTrumps
+folder and test using two different browsers before inviting others.
+
 ## Scope
 
-This is a solo prototype. There are no accounts, saved collections or
-network multiplayer in this version. All gameplay takes place locally
-in the browser. The AI knows its own rat and the public pack; it only
-knows the opponent's current rat after playing Foresight.
+Private two-player matches only, no accounts, rankings, saved collections
+or public matchmaking. This first online release is designed for playing
+with a friend or family member, not competitive public hosting. Solo
+continues to work as a completely offline game. The existing original
+artwork and permanent card Attributes have not been changed.
+
+**v1.1 validation:** rules and solo controller regressions, two-client mock multiplayer and music controller tests passed. FFmpeg decoded all six tracks. A real-browser test could not run because the Chromium executable was missing; verify audio playback, gallery layout and live hosting in your browser. Original score source is optional in `tools/generate_music.py` (Python, NumPy, SciPy and FFmpeg; not required to play).

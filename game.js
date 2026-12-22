@@ -82,6 +82,23 @@ function staticLabels(){
   }
   soundIcon();
 }
+// Use the very same face for a played rat and a stolen rat.
+// A preview never highlights an Attribute or lets the player select it.
+const rarityClass=card=>'rarity-'+card.rarity.toLowerCase()+(card.rarity==='Legendary'?' legend':'');
+function ratFace(card,p=null){
+  const preview=p===null,result=!preview&&s.phase==='result';
+  return `<div class="face"><div class="who">
+   <div><div class="name">${L.card(card,'name')}</div><div class="role">${L.card(card,'role')}</div></div>
+   <div class="rank">${L.card(card,'rarity')}<span>№ ${card.id}</span></div></div>
+   <div class="art"><img src="${card.file}" alt="${L.card(card,'name')}"></div>
+   <div class="stats">${stats.map((_,i)=>{
+     const pick=!preview&&s.selected===i;
+     const state=pick?'chosen '+(result&&s.winner!==null?(s.winner===p?'win':'lose'):s.forced>=0?'forced':''):(preview?'':s.forced>=0||i===s.blocked?'dim':'');
+     const button=!preview&&!locked&&!p&&s.phase==='choose'&&i!==s.blocked;
+     const n=card.stats[i];
+     return `<button data-stat="${i}" aria-pressed="${pick}" class="stat ${state}" ${button?'':'disabled'}>${svg(icons[i])}${attr(i)}<b>${result&&pick&&n===69?'<small>69 + 69 → </small>138':n}</b></button>`;
+   }).join('')}</div></div>`;
+}
 function rat(p){
   const el=$('rat'+p),card=s.decks[p][0],result=s.phase==='result';
   const stake=s.double&&!s.fin?'<div class="extra-stake" aria-label="'+t('double')+'">×2</div>':'';
@@ -89,20 +106,10 @@ function rat(p){
     el.className='rat back'+(s.double&&!s.fin?' doubled':'');el.style.removeProperty('--trim');
     el.innerHTML=back('Rat')+stake;return;
   }
-  el.className='rat rarity-'+card.rarity.toLowerCase()+(card.rarity==='Legendary'?' legend':'')+(s.double?' doubled':'');
+  el.className='rat '+rarityClass(card)+(s.double?' doubled':'');
   if(result&&s.selected>=0&&card.stats[s.selected]===69)el.className+=' noice-card';
   el.style.setProperty('--trim',trim[card.rarity]);
-  el.innerHTML=stake+`<div class="face"><div class="who">
-   <div><div class="name">${L.card(card,'name')}</div><div class="role">${L.card(card,'role')}</div></div>
-   <div class="rank">${L.card(card,'rarity')}<span>№ ${card.id}</span></div></div>
-   <div class="art"><img src="${card.file}" alt="${L.card(card,'name')}"></div>
-   <div class="stats">${stats.map((_,i)=>{
-     const pick=s.selected===i;
-     const state=pick?'chosen '+(result&&s.winner!==null?(s.winner===p?'win':'lose'):s.forced>=0?'forced':''):(s.forced>=0||i===s.blocked?'dim':'');
-     const button=!locked&&!p&&s.phase==='choose'&&i!==s.blocked;
-     const n=card.stats[i];
-     return `<button data-stat="${i}" aria-pressed="${pick}" class="stat ${state}" ${button?'':'disabled'}>${svg(icons[i])}${attr(i)}<b>${result&&pick&&n===69?'<small>69 + 69 → </small>138':n}</b></button>`;
-   }).join('')}</div></div>`;
+  el.innerHTML=stake+ratFace(card,p);
 }
 function hand(p,showFull=false){
   const r=s.recharge[p];
@@ -176,8 +183,8 @@ function lock(){
   document.querySelectorAll('.board button,#play').forEach(b=>b.disabled=true);
 }
 async function heavens(){
-  lock();scene.className='heaven';
-  scene.innerHTML=`<img class="sky" src="art/heavens/Sky.webp" alt=""><div class="light"></div>
+  lock();scene.className='heaven heaven-'+s.god.toLowerCase();
+  scene.innerHTML=`<img class="sky" src="art/heavens/Sky.webp" alt=""><div class="heaven-atmosphere"></div><div class="light"></div>
    <img class="god" alt="" src="art/gods/${s.god}.webp">
    <img class="cloud leftCloud" src="art/heavens/CloudLeft.webp" alt="">
    <img class="cloud rightCloud" src="art/heavens/CloudRight.webp" alt="">
@@ -208,15 +215,15 @@ async function spell(p,k){
   await move(relic,[{transform:`translate(${r.x+r.width/2-innerWidth/2}px,${r.y+r.height/2-innerHeight/2}px) scale(.3) rotateY(90deg)`},
     {transform:'scale(.88) rotateY(0deg)'}],600);
   await move(relic,[{transform:'scale(.88)'},{transform:'scale(1)'}],400);
-  // Keep the entire spell stationary for four seconds. The match timer is stopped.
-  await move(relic,[{opacity:1},{opacity:1}],4000);
+  // Keep the entire spell stationary for 2.4 seconds. The match timer is stopped.
+  await move(relic,[{opacity:1},{opacity:1}],2400);
   await move(relic,[{transform:'scale(1)',opacity:1},{transform:'scale(1.05)',opacity:0}],500);
   scene.hidden=true;scene.innerHTML='';
-  if(k==='Pickpocket')await flyHidden($('deck'+(1-p)).getBoundingClientRect(),$('deck'+p).getBoundingClientRect(),0);
-  Rules.cast(s,p,k);render();
-  if(k==='Pickpocket'){
-    await Promise.all([pulseDeck(p,1),pulseDeck(1-p,-1)]);
-  }
+  const effectResult=Rules.cast(s,p,k);
+  // Behind the overlay the counters keep their old values until the actual rat arrives.
+  if(effectResult.stolen)await revealStolen(p,effectResult.stolen);
+  render();
+  if(effectResult.stolen)await Promise.all([pulseDeck(p,1),pulseDeck(1-p,-1)]);
   if(k==='Foresight'){
     glimpse=p===0;render();
     $('status').textContent=p?t('studying'):sp(k)[0];
@@ -225,6 +232,33 @@ async function spell(p,k){
     glimpse=false;render();
   }
   if(k==='Reinforcements')await draw([p]);
+}
+// Fly the stolen card from its old deck, turn it over, then deliver that same card.
+// Clamp off-screen deck coordinates on phones so the flight always remains visible.
+async function revealStolen(p,card){
+  const label=t(p?'theyStole':'youStole'),from=$('deck'+(1-p)).getBoundingClientRect(),
+    to=$('deck'+p).getBoundingClientRect();
+  const centre=r=>({x:Math.min(innerWidth-12,Math.max(12,r.left+r.width/2)),
+    y:Math.min(innerHeight-12,Math.max(12,r.top+r.height/2))});
+  const title='<div class="kicker stolen-title">'+label+'</div>';
+  const shell=(classes,body)=>'<div class="stolen-panel">'+title+'<article class="rat stolen-card '+classes+'" style="--trim:'+trim[card.rarity]+'">'+body+'</article></div>';
+  // Preload only the selected rat. No second random draw, ever.
+  const art=new Image();art.src=card.file;await art.decode().catch(()=>{});
+  scene.className='steal';scene.innerHTML=shell('back',back('Rat'));scene.hidden=false;
+  let shown=scene.querySelector('.stolen-card');
+  let r=shown.getBoundingClientRect(),origin=centre(from);
+  tone(420,650,.35);
+  await move(shown,[{transform:`translate(${origin.x-r.left-r.width/2}px,${origin.y-r.top-r.height/2}px) scale(.16)`,opacity:.45},
+    {transform:'none',opacity:1}],450);
+  await move(shown,[{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],180,true);
+  scene.innerHTML=shell(rarityClass(card),ratFace(card));shown=scene.querySelector('.stolen-card');
+  await move(shown,[{transform:'rotateY(-90deg)'},{transform:'rotateY(0)'}],220);
+  tone(490,730,.25);
+  await move(shown,[{opacity:1},{opacity:1}],3000);
+  r=shown.getBoundingClientRect();const destination=centre(to);
+  await move(shown,[{transform:'none',opacity:1},
+    {transform:`translate(${destination.x-r.left-r.width/2}px,${destination.y-r.top-r.height/2}px) scale(.08)`,opacity:.45}],550,0,true);
+  scene.hidden=true;scene.innerHTML='';
 }
 function draw(players){
   return Promise.all(players.map(p=>move($('rat'+p),[{transform:'translateY(-13%) scale(.91)',opacity:0},{transform:'none',opacity:1}],320)));

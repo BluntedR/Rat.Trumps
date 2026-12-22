@@ -68,7 +68,7 @@ h2{font:normal clamp(24px,3.55svh,49px) var(--font);margin:0;text-shadow:0 2px 6
 .stat.win{color:#dcffe3;background:#16513f;border-color:#88edbe}
 .stat.lose{background:#592e40;border-color:#ff9e9e}
 .legend{box-shadow:0 0 24px #ffc14b42,inset 0 0 0 3px #241c1c,inset 0 0 0 4px #e9c27199}
-.legend:after{content:'';position:absolute;inset:0;border-radius:13px;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#fff5b92b,transparent 60%) 125% 0/500% 100%;animation:shine 8s linear infinite}
+.legend:after{content:'';position:absolute;inset:0;border-radius:13px;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#fff5b92b,transparent 60%) 125% 0/500% 100%;animation:shine 4s linear infinite}
 @keyframes shine{0%,55%{background-position:125% 0}100%{background-position:-25% 0}}
 /* The small magic cards have their own space for art and readable words. */
 .hand{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:2.4%;min-width:0;min-height:0;container-type:inline-size}
@@ -313,3 +313,58 @@ nav button:disabled{opacity:.55}
  .spell .when{grid-column:2;font-size:clamp(9px,5cqw,12px)}
 }
 dialog .modal-buttons button{min-width:0;min-height:46px;flex:0 1 190px;font-size:16px;padding:9px 13px}
+
+/* Each god brings its own sky, clouds and light. The original images stay intact. */
+#scene.heaven-lunaris{
+ --sky-filter:grayscale(1) sepia(.25) hue-rotate(165deg) saturate(1.7) brightness(.98);
+ --cloud-filter:grayscale(.85) sepia(.2) hue-rotate(165deg) saturate(1.8) brightness(1.12);
+ --atmosphere:radial-gradient(ellipse at 50% 7%,#dcefff45,transparent 58%),linear-gradient(180deg,#486bad15,#132b5c55);
+ --rays:radial-gradient(ellipse at 50% 5%,#e0f6ffdf,transparent 55%),conic-gradient(from 155deg at 50% 0%,transparent,#b7dfff8c 17deg,#e1f4ff99 26deg,transparent 51deg);
+ --halo:#c9e9ffb3;--decree-colour:#d5eeff;--decree-background:#09152be8;
+ background:#081427;
+}
+#scene.heaven-thanek{
+ --sky-filter:grayscale(1) sepia(1) hue-rotate(-19deg) saturate(2.6) brightness(.77);
+ --cloud-filter:grayscale(1) sepia(1) hue-rotate(-24deg) saturate(3.1) brightness(.90);
+ --atmosphere:radial-gradient(ellipse at 50% 5%,#ffb34e75,transparent 58%),linear-gradient(180deg,#ed5b1715,#7b071a75);
+ --rays:radial-gradient(ellipse at 50% 5%,#ffbc55f0,transparent 58%),conic-gradient(from 155deg at 50% 0%,transparent,#ff781b99 10deg,#ffd984bd 21deg,#ff511c66 36deg,transparent 51deg);
+ --halo:#ffb13ab3;--decree-colour:#ffce80;--decree-background:#301108ea;
+ background:#260c08;
+}
+#scene.heaven-verminus{
+ --sky-filter:grayscale(1) sepia(1) hue-rotate(95deg) saturate(1.9) brightness(.68);
+ --cloud-filter:grayscale(1) sepia(1) hue-rotate(235deg) saturate(2.1) brightness(.89);
+ --atmosphere:radial-gradient(ellipse at 50% 3%,#76ffab66,transparent 46%),linear-gradient(135deg,#1d67554d,#5c22907a 68%,#1f083a9c);
+ --rays:radial-gradient(ellipse at 50% 5%,#8dfdcbc9,transparent 49%),conic-gradient(from 155deg at 50% 0%,transparent,#8ffad966 13deg,#c989ffb3 27deg,#9847e875 37deg,transparent 51deg);
+ --halo:#cb99ffb3;--decree-colour:#d5b9ff;--decree-background:#1a1033eb;
+ background:#10091d;
+}
+.heaven .sky{filter:var(--sky-filter)}
+.heaven .cloud{filter:var(--cloud-filter)}
+.heaven-atmosphere{position:absolute;inset:0;background:var(--atmosphere);pointer-events:none}
+.heaven .light{background:var(--rays);animation:heavenPulse 3s ease-in-out infinite alternate}
+.heaven .god{filter:drop-shadow(0 0 29px var(--halo))}
+.heaven .decree{background:linear-gradient(transparent,var(--decree-background) 48%,var(--decree-background))}
+.heaven .decree h2,.heaven .decree .kicker{color:var(--decree-colour)}
+@keyframes heavenPulse{from{filter:brightness(.86)}to{filter:brightness(1.18)}}
+
+/* Epic cards gently pulse around the edge, never over the Attribute text. */
+.rarity-epic:not(.noice-card):after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ box-shadow:0 0 13px #d39aff88,0 0 26px #a663ee44,inset 0 0 13px #d5a5ff55;
+ animation:epicGlow 3.2s ease-in-out infinite alternate}
+@keyframes epicGlow{from{opacity:.33}to{opacity:.96}}
+
+/* The stolen rat is a proper full-size card, with its normal rarity and Attributes. */
+#scene.steal{background:#050915d8}
+.stolen-panel{display:grid;justify-items:center;gap:12px;width:min(94vw,540px)}
+.stolen-title{font-size:clamp(15px,2.4svh,24px);text-shadow:0 2px 6px #000}
+.stolen-panel .stolen-card{width:min(88vw,410px,calc((100svh - 82px) * .635));aspect-ratio:.635}
+.stolen-card .face{grid-template-rows:10% 47% 1fr}
+.stolen-card .stat{font-size:clamp(10px,4.15cqw,20px)}
+.stolen-card .stat svg{display:block}
+.stolen-card .name{font-size:6.05cqw}
+.stolen-card .rank,.stolen-card .rank span{font-size:3.02cqw}
+.stolen-card .role{font-size:3.34cqw}
+@media(prefers-reduced-motion:reduce){
+ .heaven .light,.rarity-epic:not(.noice-card):after{animation:none}
+}

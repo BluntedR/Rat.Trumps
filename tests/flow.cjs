@@ -1,7 +1,7 @@
 // Tests the real controller, using simulated DOM, events and time. Not a visual browser test.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..'),read=name=>fs.readFileSync(path.join(root,name),'utf8');
-const ids={},durations=[],scenes=[],urls=new Set(),storage=new Map();let cb,time=0;
+const ids={},durations=[],scenes=[],sceneClasses=[],urls=new Set(),storage=new Map();let cb,time=0,holdDuration=null,held=null;
 class Element{
   constructor(){
     this.style={setProperty(){},removeProperty(){}};this.classList={add(){}};
@@ -9,7 +9,7 @@ class Element{
   }
   set innerHTML(html){
     this.html=html;
-    if(this===ids.scene&&html)scenes.push(html);
+    if(this===ids.scene&&html){scenes.push(html);sceneClasses.push(this.className)}
     for(const m of html.matchAll(/src="([^"]+)"/g))urls.add(m[1]);
     this.children=Array.from(html.matchAll(/<(button|div)([^>]*)>/g))
       .filter(m=>m[1]==='button'||/class="spell(?: |")/.test(m[2]))
@@ -27,7 +27,11 @@ class Element{
   getBoundingClientRect(){return {width:160,height:250,x:0,y:0,left:0,top:0}}
   removeAttribute(){} setAttribute(){} focus(){} closest(){return this}
   appendChild(){} remove(){}
-  animate(frames,options){durations.push(options.duration);return {finished:Promise.resolve(),pause(){}}}
+  animate(frames,options){
+    durations.push(options.duration);
+    const finished=options.duration===holdDuration?new Promise(resolve=>{held=resolve;holdDuration=null}):Promise.resolve();
+    return {finished,pause(){}}
+  }
   getAnimations(){return []}
   showModal(){this.open=true}
   close(){this.open=false;this.onclose?.()}
@@ -64,16 +68,54 @@ const empty=[null,null,null];
       st.selected=0;st.phase='result';st.outcome={base:[1,2],values:[1,2]};st.winner=1;run('resume()');
     }
     if(name==='Sabotage'){st.turn=1;st.phase='reaction';st.selected=2;run('resume()')}
-    const before=durations.length;
+    const before=durations.length,sceneBefore=scenes.length;
     await cast(name);
-    assert(st.used[0]);assert(scenes.at(-1).includes(R.spells[name][0]));
-    assert(durations.slice(before).includes(4000),'Spell must stop for four seconds');
+    assert(st.used[0]);assert(scenes.slice(sceneBefore).some(html=>html.includes(R.spells[name][0])));
+    assert(durations.slice(before).includes(2400),'Spell must stop for 2.4 seconds');
+    assert(!durations.slice(before).includes(4000),'Magic should no longer wait for four seconds');
+    if(name==='Pickpocket'){
+      const stolen=st.decks[0].at(-1),html=scenes.at(-1);
+      assert(html.includes('You stole a rat')&&html.includes(stolen.file)&&html.includes(stolen.name));
+      assert(html.includes(stolen.rarity)&&html.includes('№ '+stolen.id));
+      for(const n of stolen.stats)assert(html.includes('>'+n+'</b>'));
+      assert(durations.slice(before).includes(3000));
+      assert.equal(ids.deck0.textContent,'17 rats');assert.equal(ids.deck1.textContent,'15 rats');
+    }
     assert(ids.hand0.innerHTML.includes('0/3'));
     if(name==='Foresight'){assert(durations.includes(2000));assert(ids.rat1.innerHTML.includes('backs/Rat.webp'))}
     if(name==='Sabotage'){await advance(5100);assert(st.selected!==2&&st.phase==='reaction')}
   }
   fixture([['DoubleDown',null,null],empty]);select(3);await cast('DoubleDown');
   assert(ids.rat0.innerHTML.includes('×2'));assert(ids.rat1.innerHTML.includes('×2'));
+  // During the real three-second hold the transfer is locked and the deck labels still show old counts.
+  fixture([['Pickpocket',null,null],empty]);run("s.turn=1;s.phase='thinking';resume()");
+  await advance(900);const stealTime=run('remaining');holdDuration=3000;
+  const pending=cast('Pickpocket');await flush();assert(held);
+  assert(run('locked'));assert(!run('task'));assert.equal(ids.deck0.textContent,'16 rats');
+  assert.equal(run('s.decks[0].length'),17);assert.equal(run('s.decks[1].length'),15);
+  await advance(5000);assert.equal(run('remaining'),stealTime);
+  held();held=null;await pending;assert.equal(run('remaining'),stealTime);
+  assert.equal(ids.deck0.textContent,'17 rats');assert.equal(ids.deck1.textContent,'15 rats');
+  // Rival theft also shows the real stolen rat, using Russian labels and original Attributes.
+  fixture([empty,['Pickpocket',null,null]]);ids.language.onclick();
+  const prior=durations.length;await run("spell(1,'Pickpocket')");run('resume()');
+  const stolen=run('s.decks[1].at(-1)'),russian=scenes.at(-1);
+  assert(russian.includes('Соперник украл крысу')&&russian.includes(stolen.name_ru)&&russian.includes(stolen.rarity_ru));
+  assert(russian.includes(stolen.file));assert(durations.slice(prior).includes(2400)&&durations.slice(prior).includes(3000));
+  assert.equal(ids.deck0.textContent,'15 крыс');assert.equal(ids.deck1.textContent,'17 крыс');
+  ids.language.onclick();
+  // Each god triggers its own theme class, while retaining the same shared artwork paths.
+  for(const god of R.gods){
+    fixture([empty,empty]);run("Rules.begin(s,'"+god+"')");
+    const first=scenes.length;await run('heavens()');run('resume()');
+    assert.equal(sceneClasses[first],'heaven heaven-'+god.toLowerCase());
+    assert(scenes[first].includes('art/gods/'+god+'.webp')&&scenes[first].includes('heaven-atmosphere'));
+    assert(scenes[first].includes('art/heavens/Sky.webp'));
+  }
+  const css=read('style.css');
+  assert(css.includes('animation:shine 4s'));
+  assert(css.includes('animation:epicGlow')&&css.includes('@keyframes epicGlow'));
+  for(const god of R.gods)assert(css.includes('#scene.heaven-'+god.toLowerCase()));
   // An ordinary reaction window is preserved through a spell and through Rules.
   fixture([['DoubleDown',null,null],empty]);select(2);ids.play.onclick();await flush();
   assert.equal(run('s.phase'),'reaction');await advance(1800);const left=run('remaining');
@@ -131,7 +173,7 @@ const empty=[null,null,null];
       }else{
         assert(run('!!task'));const last=st.round,old=st.recharge.map(r=>r.chunks);
         await advance(run('remaining')+100);
-        if(st.round!==last&&st.god){divine++;assert(scenes.slice(-3).some(html=>html.includes('art/gods/'+st.god+'.webp')))}
+        if(st.round!==last&&st.god){divine++;assert(scenes.slice(-6).some(html=>html.includes('art/gods/'+st.god+'.webp')))}
         for(let p=0;p<2;p++)if(old[p]===2&&st.recharge[p].chunks===3)refills++;
       }
       steps++;
@@ -139,6 +181,6 @@ const empty=[null,null,null];
     assert(run('s.fin'));done++;
   }
   for(const url of urls)assert(fs.existsSync(path.join(root,url)),url);
-  assert(durations.includes(5000)&&durations.includes(4000)&&durations.includes(600)&&durations.includes(500));
+  assert(durations.includes(5000)&&durations.includes(4000)&&durations.includes(2400)&&durations.includes(3000)&&durations.includes(600)&&durations.includes(500));
   console.log({completeControllerMatches:done,steps,divine,refills,pathsChecked:urls.size});
 })().catch(err=>{console.error(err);process.exitCode=1});

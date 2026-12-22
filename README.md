@@ -1,4 +1,4 @@
-# Rat Trumps Plus — v0.7
+# Rat Trumps Plus — v0.8
 
 Original illustrated rat card game for one player against the AI.
 
@@ -55,7 +55,7 @@ opponent's selection there are five seconds, on divine selection six,
 and on a confirmed choice seven seconds to react. After an ordinary
 result there are 2.2 seconds to see the result or six seconds if a
 player-side result spell is available. A spell stops the active timer;
-its illustration and effect remain still for four seconds. The
+its illustration and effect remain still for 2.4 seconds. The
 remaining decision time resumes if the spell did not change phase.
 Rules and hidden browser tabs pause play.
 
@@ -64,7 +64,7 @@ Rules and hidden browser tabs pause play.
 | Blood Moon | Lowest Attribute wins (except NOICE). | Before the choice is locked. |
 | Foresight | Reveal the opposing rat for two seconds. | Before your own choice is locked. Not for a divine choice. |
 | Double Down | Win two of their rats or lose two. Both players commit an extra rat. | Once an Attribute is selected, if enough rats remain and not already doubled. |
-| Pickpocket | Steal one random hidden rat from the opposing deck. Never steals the active rat or a committed extra stake. | Before the choice is locked, if there is a spare rat. |
+| Pickpocket | Steal one random hidden rat from the opposing deck. Never steals the active rat or a committed extra stake. The stolen rat is revealed for three seconds before it flies into the receiving deck. | Before the choice is locked, if there is a spare rat. |
 | Sabotage | Force a rival to choose a different Attribute. | After their choice, before reveal; not on a divine choice or if already blocked. |
 | Reinforcements | Put your active rat at the bottom and bring up the next one. | Before the choice is locked, with another rat available. |
 | Royal Challenge | Take the lead next round. | After a round you would not lead, if the match will continue. |
@@ -88,12 +88,29 @@ types and may repeat.
 
 After every five completed rounds, one of the three Rat Gods intervenes
 for one round (first intervention: round 6). The announcement is held
-for five seconds after arrival.
+for five seconds after arrival. Each god has a distinctive atmosphere.
 
-- **Lunaris:** lowest Attribute wins, except NOICE.
-- **Thanek:** double stakes if both sides have at least two rats.
-- **Verminus:** a random Attribute is automatically selected for both
+- **Lunaris (silver-blue moonlight):** lowest Attribute wins, except NOICE.
+- **Thanek (amber and crimson):** double stakes if both sides have at least two rats.
+- **Verminus (emerald and violet):** a random Attribute is automatically selected for both
   players. Foresight and Sabotage cannot alter it.
+
+## v0.8 changes
+
+- Pickpocket now reveals the exact stolen rat, face-up, for three seconds
+  before it flies to the receiving deck. Its original artwork, name,
+  rarity and all six base Attributes are shown. Both players' thefts
+  are visible, and the deck counters update on arrival.
+- Rat Magic stationary reveal reduced from four seconds to **2.4
+  seconds**. Existing entry and exit animations remain unchanged.
+  The NOICE and Foresight durations remain unchanged.
+- Epic cards now have a gentle animated purple border glow.
+- Legendary golden shimmer repeats every four seconds instead of eight.
+- Lunaris, Thanek and Verminus have distinct sky, cloud and light
+  treatments using the existing art. All 48 images and the fixed base
+  Attributes are unchanged from v0.7.
+- Updated bilingual interface, documentation and tests of the exact
+  stolen rat, both casters, animation holds and the three divine themes.
 
 ## v0.7 changes
 
@@ -139,7 +156,8 @@ The first command verifies the rarity limits, all number comparisons,
 AI Foresight decisions, individual magic effects, refill timing,
 terminal edge cases and 1,000 seeded simulated full matches.
 The second validates timed controller flow, animated hold durations,
-English/Russian text, spell availability and 25 complete matches.
+English/Russian text, spell availability, exact stolen-card identity, all three
+divine themes and 25 complete matches.
 These checks do not replace a real browser visual and audio playtest.
 
 ## Scope

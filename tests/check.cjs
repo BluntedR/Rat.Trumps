@@ -102,13 +102,23 @@ for(const p of [0,1]){
   }
   assert(s.hands[p][2]);
 }
-for(const p of [0,1]){
-  const s=R.game();s.hands[p]=['Pickpocket',null,null];s.double=true;
-  const protectedCards=s.decks[1-p].slice(0,2);
-  R.cast(s,p,'Pickpocket');assert.deepEqual(plain(s.decks[1-p].slice(0,2)),plain(protectedCards));conserved(s);
-  assert.equal(s.decks[p].length,17);assert.equal(s.decks[1-p].length,15);
-  s.decks[1-p]=protectedCards;s.used[p]=false;s.hands[p][2]='Pickpocket';
-  assert(!R.can(s,p,'Pickpocket'));
+// The exact rat returned to the reveal must be the one physically transferred.
+// Test both casters, both stake levels, and the final spare rat in a deck.
+for(const p of [0,1])for(const double of [false,true])for(const spare of [1,8]){
+  const s=R.game();s.hands[p]=['Pickpocket',null,null];s.double=double;
+  const safe=double?2:1;
+  s.pot.push(...s.decks[1-p].splice(safe+spare));
+  const protectedCards=s.decks[1-p].slice(0,safe),eligible=s.decks[1-p].slice(safe);
+  const old=s.decks.map(d=>d.length);
+  const result=R.cast(s,p,'Pickpocket');
+  assert(eligible.includes(result.stolen));assert.equal(s.decks[p].at(-1),result.stolen);
+  assert(!s.decks[1-p].includes(result.stolen));assert.deepEqual(plain(s.decks[1-p].slice(0,safe)),plain(protectedCards));conserved(s);
+  assert.equal(s.decks[p].length,old[p]+1);assert.equal(s.decks[1-p].length,old[1-p]-1);
+  assert(s.used[p]);assert(!R.can(s,p,'Pickpocket'));
+  if(spare===1){
+    s.used[p]=false;s.hands[p][2]='Pickpocket';
+    assert(!R.can(s,p,'Pickpocket'));
+  }
 }
 console.log('Repeated draws, double stakes, terminal ties, exact refill/recast, Pickpocket protections passed.');
 const magic=[{},{}],divine={},wins=[0,0,0],lengths=[];
@@ -116,7 +126,8 @@ let refilled=0;
 function cast(s,p,k){
   if(!k)return;
   const old=s.decks[p][0],ids=s.decks[p].map(c=>c.id),oldPick=s.selected;
-  R.cast(s,p,k);assert(!s.hands[p].includes(k)&&s.used[p]);conserved(s);
+  const result=R.cast(s,p,k);assert(!s.hands[p].includes(k)&&s.used[p]);conserved(s);
+  if(k==='Pickpocket')assert.equal(result.stolen,s.decks[p].at(-1));else assert.equal(result.stolen,null);
   for(const other of s.hands[p])assert(!R.can(s,p,other));
   if(k==='Reinforcements'){assert.equal(s.decks[p].at(-1),old);assert.equal(s.decks[p][0].id,ids[1]);}
   if(k==='Sabotage'){assert.equal(s.blocked,oldPick);assert.equal(s.selected,-1)}

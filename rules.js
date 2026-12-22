@@ -57,6 +57,7 @@ const Rules = (() => {
   const can=(s,p,k)=>availability(s,p,k)==='ready';
   function cast(s,p,k){
     if(!can(s,p,k))throw Error('Unavailable spell '+k);
+    const effect={stolen:null};
     s.used[p]=true;s.hands[p][s.hands[p].indexOf(k)]=null;s.casts.push({p,k});
     if(s.hands[p].every(x=>!x))Object.assign(s.recharge[p],{chunks:0,started:s.round});
     switch(k){
@@ -65,7 +66,8 @@ const Rules = (() => {
       case 'Pickpocket':{
         const safe=s.double?2:1,other=s.decks[1-p];
         const i=safe+Math.floor(Math.random()*(other.length-safe));
-        s.decks[p].push(other.splice(i,1)[0]);break;
+        effect.stolen=other.splice(i,1)[0];
+        s.decks[p].push(effect.stolen);break;
       }
       case 'RoyalChallenge':s.royal=p;break;
       case 'Reinforcements':
@@ -75,6 +77,8 @@ const Rules = (() => {
       case 'Foresight':if(p===1)s.peek=s.decks[0][0].stats.slice();break;
       case 'Sabotage':s.blocked=s.selected;s.selected=-1;s.phase=s.turn?'thinking':'choose';break;
     }
+    // The animation receives the exact rat that was transferred, not another random choice.
+    return effect;
   }
   // Opponent knows only its own rat and the public pack unless it cast Foresight.
   function score(s,i){

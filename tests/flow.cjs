@@ -76,7 +76,12 @@ const empty=[null,null,null];
   ids.close.onclick();ids.landingLanguage.onclick();assert.equal(ids.landingPlay.textContent,'Одиночная игра');
   assert.equal(ids.landingGallery.href,'Gallery.html?lang=ru');assert.equal(ids.language.textContent,'EN');
   ids.landingRules.onclick();assert(ids.inside.innerHTML.includes('Как играть'));assert.equal(ids.close.textContent,'Назад');ids.close.onclick();
-  ids.landingSound.onclick();assert(run('muted'));ids.landingSound.onclick();assert(!run('muted'));
+  run('effectsGain={gain:{value:Music.effects}};setEffectVolume(.43);Music.setVolume(.27)');
+  ids.landingSound.onclick();assert(run('muted&&Music.muted'));assert.equal(run('effectsGain.gain.value'),0);
+  assert.equal(run('Music.volume'),.27);assert.equal(run('Music.effects'),.43);
+  run('setEffectVolume(.52)');assert.equal(run('effectsGain.gain.value'),0);
+  ids.landingSound.onclick();assert(!run('muted||Music.muted'));assert.equal(run('effectsGain.gain.value'),.52);
+  assert.equal(run('Music.volume'),.27);assert.equal(run('Music.effects'),.52);
   ids.landingLanguage.onclick();assert.equal(storage.get('rat-trumps-language'),'en');
   // Explicit play is the only entry from the landing; cancelling a return
   // preserves the actual match. Confirming discards it and stops the clock.

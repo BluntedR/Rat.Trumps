@@ -4,8 +4,9 @@
 .online-settings{display:flex;gap:8px}
 .audio-sliders{display:grid;gap:10px;margin:24px 0;min-width:min(320px,70vw)}
 .audio-sliders label{display:flex;justify-content:space-between;gap:20px}
+.audio-sliders input[type=checkbox]{accent-color:var(--gold);width:20px;height:20px;margin:0}
 .audio-sliders output{font-variant-numeric:tabular-nums;color:var(--gold)}
-.audio-sliders input{width:100%;accent-color:var(--gold);margin:0 0 14px}
+.audio-sliders input[type=range]{width:100%;accent-color:var(--gold);margin:0 0 14px}
 #modal.gallery-view{width:96vw;max-width:1600px;height:94svh;max-height:94svh;padding:0;overflow:hidden}
 #modal.gallery-view #inside{height:100%;width:100%}
 #galleryFrame{display:block;border:0;width:100%;height:100%;background:#121720}

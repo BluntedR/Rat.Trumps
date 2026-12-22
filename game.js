@@ -11,7 +11,7 @@ const icons=[
  'M12 12C-1 12 1 1 8 4 7-2 17 1 12 12c0-12 12-11 9-4 5 0 2 8-9 4 12 0 11 12 4 9 0 4-7 2-4-9C12 24 0 21 4 16c-6-1-2-8 8-4Zm0 0L2 22'
 ];
 const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
-let s=null,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=Music.effects===0,audio,effectsGain;
+let s=null,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=Music.muted,audio,effectsGain;
 // The main menu owns no match, clock or card deal.
 let onMenu=true,frameId=null,artReady=false,onlineMode=false;
 const panel=$('modal'),scene=$('scene'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,13 +51,13 @@ function move(el,frames,ms,delay=0,keep=false){
   return anim.finished.catch(()=>{});
 }
 function unlock(){
-  if(muted)return;
+  if(muted||Music.effects===0)return;
   try{if(!audio){audio=new AudioContext();effectsGain=audio.createGain();effectsGain.connect(audio.destination);effectsGain.gain.value=muted?0:Music.effects}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
 }
 document.addEventListener('pointerdown',unlock);
 document.addEventListener('keydown',unlock);
 function tone(hz,end,seconds=.26,delay=0){
-  if(!audio||muted)return;
+  if(!audio||muted||Music.effects===0)return;
   const start=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
   osc.connect(gain);gain.connect(effectsGain);osc.type='sine';
   osc.frequency.setValueAtTime(hz,start);osc.frequency.exponentialRampToValueAtTime(end,start+seconds);
@@ -70,21 +70,29 @@ const signed=n=>n>0?'+'+n:String(n);
 function soundIcon(){
   const icon=svg('M3 9h4l5-5v16l-5-5H3z '+(muted?'M16 9l6 6M16 15l6-6':'M16 8q4 4 0 8M19 5q7 7 0 14'));
   for(const id of ['sound','landingSound']){
-    $(id).innerHTML=icon;$(id).setAttribute('aria-label',t(muted?'enableSound':'muteSound'));$(id).title=t(muted?'enableSound':'muteSound');
+    $(id).innerHTML=icon;$(id).setAttribute('aria-label',t(muted?'enableSound':'muteSound'));$(id).title=t(muted?'enableSound':'muteSound');$(id).setAttribute('aria-pressed',String(muted));
   }
 }
 function setEffectVolume(v){
-  Music.setEffects(v);muted=v===0;
-  if(effectsGain)effectsGain.gain.value=v;
-  soundIcon();unlock();
+  Music.setEffects(v);
+  if(effectsGain)effectsGain.gain.value=muted?0:Music.effects;
+  unlock();
 }
-function toggleSound(){setEffectVolume(muted?.8:0);tone(410,520)}
+function setMasterMute(value){
+  muted=Boolean(value);Music.setMuted(muted);
+  if(effectsGain)effectsGain.gain.value=muted?0:Music.effects;
+  soundIcon();
+  if(!muted)unlock();
+}
+function toggleSound(){setMasterMute(!muted)}
 function showAudio(){
   showModal('<h2>'+t('audioSettings')+'</h2><div class="audio-sliders">'+
+    '<label for="masterMute">'+t('muteAll')+' <input id="masterMute" type="checkbox" '+(muted?'checked':'')+'></label>'+
     '<label for="musicVolume">'+t('musicVolume')+' <output id="musicValue">'+Math.round(Music.volume*100)+'%</output></label>'+
     '<input id="musicVolume" type="range" min="0" max="100" value="'+Math.round(Music.volume*100)+'">'+
     '<label for="effectVolume">'+t('effectsVolume')+' <output id="effectValue">'+Math.round(Music.effects*100)+'%</output></label>'+
     '<input id="effectVolume" type="range" min="0" max="100" value="'+Math.round(Music.effects*100)+'"></div>');
+  $('masterMute').onchange=e=>setMasterMute(e.target.checked);
   $('musicVolume').oninput=e=>{Music.setVolume(Number(e.target.value)/100);$('musicValue').textContent=e.target.value+'%'};
   $('effectVolume').oninput=e=>{setEffectVolume(Number(e.target.value)/100);$('effectValue').textContent=e.target.value+'%'};
   $('effectVolume').onchange=()=>tone(410,520);

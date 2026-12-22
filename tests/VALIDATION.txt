@@ -62,3 +62,6 @@ Rat Trumps Plus v1.1 update
 - All six MP3 files decoded with FFmpeg. Total music payload about 1.3 MB.
 - Rules, roster, PHP source and artwork byte-identical to v1.0.
 - Real browser smoke test attempted; Chromium launcher exists but its binary is missing. Browser playback, visual layout and live PHP integration remain deployment checks.
+
+v1.1.1 master mute:
+PASS: both loop and divine cue pause and mute; repeated gestures do not restart sound; changing scene while muted does not play music; original independent volumes preserved; SFX gain remains zero even when a slider is adjusted during mute. Solo and mocked online controller regressions passed. Real browser playback not verified.

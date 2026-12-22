@@ -1,14 +1,18 @@
-# Rat Trumps Plus — v1.1
+# Rat Trumps Plus — v1.1.1
 
 Original illustrated rat card game: solo against the AI or private online matches with a friend.
 
 [Русская версия правил и инструкции](README-RU.md)
 
+## v1.1.1 — Master mute fix
+
+The speaker now silences background music, divine music and effects together, without changing either volume slider. Upload the files from the v1.1.1 patch over v1.1; the artwork, music assets, rules and server need no updates.
+
 ## v1.1 — Atmosphere and gallery
 
 - Six original, locally hosted fantasy tracks: Moonlit Hall (menu/lobby), The Rat Court (match), The Heavens (divine intervention), Crowned (victory), Fallen Crown (defeat) and An Unfinished Tale (draw).
 - The first click or key press enables music, subject to browser autoplay policies. Tracks load on demand and pause in a hidden tab. Divine music temporarily lowers the match music; all audio is independent of gameplay and network acknowledgements.
-- Use the musical-note button for independent music and sound-effects volume; zero silences that channel. Settings are remembered locally. The speaker button toggles effects only.
+- Use the musical-note button for independent music and sound-effects volume; zero silences that channel. Settings are remembered locally. The speaker button mutes both channels instantly and restores the previous volume levels on unmute. Master mute is remembered locally; the audio settings also include a mute checkbox.
 - Gallery opens inside the current tab with a back arrow and does not discard a solo match. Online rules and gallery do not pause the shared timer.
 - No changes to card Attributes, rules, PHP, or the multiplayer protocol (still 1.0). Both players can update independently.
 - Audio is generated from original melodies and mathematical instruments; no external audio service, samples or music downloads are required beyond the bundled MP3s.
@@ -23,7 +27,7 @@ Extract the complete ZIP. Open `index.html` in a modern browser, or upload
 the files to GitHub Pages as before. No PHP server is needed for solo play.
 
 The splash screen opens first. Select **Play Solo**, read the rules or
-browse the gallery before dealing. RU / EN, the speaker toggle (sound effects) and the musical-note audio settings work in both modes. Preferences are local to each browser.
+browse the gallery before dealing. RU / EN, the master speaker toggle and the musical-note audio settings work in both modes. Preferences are local to each browser.
 
 ### Multiplayer on your existing hosting
 

@@ -21,7 +21,18 @@ cue.listeners.ended();assert(cue.paused);assert.equal(battle.volume,run('Music.v
 run('Music.setVolume(0)');assert(battle.paused);
 run('Music.setVolume(.5)');assert(!battle.paused);assert.equal(battle.volume,.5);
 run('Music.setEffects(.12)');assert.equal(battle.volume,.5);assert.equal(storage.get('rat-trumps-effects-volume'),'0.12');
-doc.hidden=true;events.visibilitychange();assert(battle.paused);doc.hidden=false;events.visibilitychange();assert(!battle.paused);
+run('Music.cue()');const cue2=players.at(-1);
+run('Music.setMuted(true)');assert(battle.paused&&cue2.paused&&battle.muted&&cue2.muted);
+assert.equal(run('Music.volume'),.5);assert.equal(run('Music.effects'),.12);
+events.click();assert(battle.paused&&cue2.paused);
+run('Music.setMuted(false)');assert(!battle.paused&&!cue2.paused&&!battle.muted&&!cue2.muted);
+assert.equal(run('Music.volume'),.5);assert.equal(run('Music.effects'),.12);
+run('Music.endCue()');assert.equal(battle.volume,.5);
+run('Music.setMuted(true)');assert.equal(storage.get('rat-trumps-master-muted'),'1');
+run("Music.setScene('victory')");assert(players.every(a=>a.paused));
+run('Music.setMuted(false)');assert(!players.at(-1).paused);
+run("Music.setScene('battle')");const currentBattle=players.at(-1);
+doc.hidden=true;events.visibilitychange();assert(currentBattle.paused);doc.hidden=false;events.visibilitychange();assert(!currentBattle.paused);
 for(const [scene,name] of [['victory','Crowned'],['defeat','Fallen-Crown'],['draw','An-Unfinished-Tale'],['menu','Moonlit-Hall']]){
  run('Music.setScene('+JSON.stringify(scene)+')');const a=players.at(-1);assert(a.src.includes(name));assert(!a.paused);assert(fs.existsSync(path.join(root,a.src)));
 }

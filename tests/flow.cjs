@@ -48,7 +48,7 @@ const env=vm.createContext({document,Image:Element,innerWidth:1920,innerHeight:1
   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
   requestAnimationFrame:f=>{cb=f;return ++rafId},cancelAnimationFrame:()=>{cb=null},performance:{now:()=>time},matchMedia:()=>({matches:false})});
 const run=code=>vm.runInContext(code,env);
-for(const name of ['pack.js','rules.js','language.js','music.js','game.js'])run(read(name));
+for(const name of ['pack.js','rules.js','language.js','music.js','collection.js','game.js','collection-ui.js'])run(read(name));
 const flush=()=>new Promise(r=>setImmediate(r));
 async function advance(ms){for(let i=0;i<ms;i+=100){time+=100;if(cb)cb(time)}await flush()}
 function select(i){const target=ids.rat0.children.find(e=>e.dataset.stat===String(i));assert(target&&!target.disabled);ids.rat0.onclick({target})}
@@ -87,6 +87,20 @@ const empty=[null,null,null];
   ids.landingSound.onclick();assert(!run('muted||Music.muted'));assert.equal(run('effectsGain.gain.value'),.52);
   assert.equal(run('Music.volume'),.27);assert.equal(run('Music.effects'),.52);
   ids.landingLanguage.onclick();assert.equal(storage.get('rat-trumps-language'),'en');
+  // Pack UI is entirely independent of the match, with five hidden cards, EN/RU and an album.
+  ids.landingCollection.onclick();assert(!ids.collectionScreen.hidden&&ids.landing.hidden);
+  assert.equal(ids.collectionPacks.textContent,2);assert.equal(run('s'),null);assert.equal(seed,initialSeed);
+  await ids.openPack.onclick();assert(!ids.packOpening.hidden);assert.equal((ids.packCards.innerHTML.match(/data-reveal=/g)||[]).length,5);
+  assert(!ids.packCards.innerHTML.includes('art/rats/'));assert(ids.albumTab.disabled);
+  ids.packCards.onclick({target:{closest:()=>({dataset:{reveal:'0'}})}});await flush();
+  assert.equal((ids.packCards.innerHTML.match(/data-reveal=/g)||[]).length,4);
+  assert.equal((ids.packCards.innerHTML.match(/data-rat=/g)||[]).length,1);
+  ids.collectionLanguage.onclick();assert(ids.packCards.innerHTML.includes('Открыть'));
+  ids.collectionLanguage.onclick();await ids.revealAll.onclick();assert(!ids.finishPack.hidden);
+  assert.equal((ids.packCards.innerHTML.match(/data-rat=/g)||[]).length,5);await ids.finishPack.onclick();
+  assert(!ids.albumTab.disabled);ids.albumTab.onclick();assert.equal((ids.albumGrid.innerHTML.match(/data-rat=/g)||[]).length,32);
+  ids.albumGrid.onclick({target:{closest:()=>({dataset:{rat:'032'}})}});assert(ids.modal.open);assert(ids.inside.innerHTML.includes('art/rats/032.webp'));ids.close.onclick();
+  ids.collectionBack.onclick();assert(ids.collectionScreen.hidden&&!ids.landing.hidden);assert.equal(run('s'),null);assert.equal(seed,initialSeed);
   // Explicit play is the only entry from the landing; cancelling a return
   // preserves the actual match. Confirming discards it and stops the clock.
   ids.landingPlay.onclick();await flush();
@@ -203,6 +217,7 @@ const empty=[null,null,null];
   assert(ids.last.textContent.includes('+6'));assert.equal(run('s.decks[0].length'),20);
   // Whole matches with both players using magic, in both languages.
   let done=0,steps=0,divine=0,refills=0;
+  const previousCollection=run('RatCollection.state()');let expectedPacks=previousCollection.packs;
   while(done<25){
     await run('start()');if(done%2!==Number(run('L.ru')))ids.language.onclick();
     for(let i=0;i<10000&&!run('s.fin');i++){
@@ -225,7 +240,9 @@ const empty=[null,null,null];
       }
       steps++;
     }
-    assert(run('s.fin'));done++;
+    assert(run('s.fin'));expectedPacks+=run('s.finalWinner')===0?2:1;done++;
+    assert.equal(run('RatCollection.state().packs'),expectedPacks);
+    assert.equal(run('RatCollection.state().completed'),previousCollection.completed+done);
   }
   for(const url of urls)assert(fs.existsSync(path.join(root,url)),url);
   assert(durations.includes(5000)&&durations.includes(4000)&&durations.includes(2400)&&durations.includes(3000)&&durations.includes(600)&&durations.includes(500));

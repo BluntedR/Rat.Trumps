@@ -19,6 +19,9 @@ $a=callrt($r,array_merge($A,['action'=>'ready','rev'=>$rev]),$n);
 $b=callrt($r,array_merge($B,['action'=>'ready','rev'=>$a['room']['rev']]),$n);$g=$b['room']['gate'];
 check($g['kind']==='deal','both ready starts match');
 $a=callrt($r,array_merge($A,['action'=>'poll']),$n);
+check(preg_match('/^[0-9a-f]{32}$/',$a['room']['game']['matchId'])===1,'match ID format');
+check($a['room']['game']['matchId']===$b['room']['game']['matchId'],'two seats share match ID');
+check(rt_game()['matchId']!==rt_game()['matchId'],'new game gets a new ID');
 foreach([$a,$b] as $v){$p=$v['room']['seat'];$s=$v['room']['game'];check($s['decks'][$p][0]!==null,'own rat');check(!array_filter($s['decks'][1-$p]),'hidden opposing deck');check(count(array_filter($s['decks'][$p]))===1,'own deck hidden');check($s['hands'][1-$p]===[true,true,true],'hidden spells');check(strpos(json_encode($v),$p===0?$B['token']:$A['token'])===false,'no peer token');}
 $a=callrt($r,array_merge($A,['action'=>'ack','id'=>$g['id']]),$n);
 check($a['room']['gate']!==null,'first ack waits');

@@ -29,7 +29,7 @@ function rt_begin(array &$s, ?string $god): void {
 }
 function rt_game(): array {
     $rats=rt_shuffle(array_keys(rt_stats())); $magic=rt_shuffle(RT_SPELLS);
-    $s=['decks'=>[array_slice($rats,0,16),array_slice($rats,16)],'hands'=>[array_slice($magic,0,3),array_slice($magic,3,3)],
+    $s=['matchId'=>bin2hex(random_bytes(16)),'decks'=>[array_slice($rats,0,16),array_slice($rats,16)],'hands'=>[array_slice($magic,0,3),array_slice($magic,3,3)],
         'recharge'=>[['chunks'=>0,'started'=>null],['chunks'=>0,'started'=>null]],'pot'=>[],
         'turn'=>random_int(0,1),'round'=>1,'last'=>null,'override'=>null];
     rt_begin($s,null);return $s;

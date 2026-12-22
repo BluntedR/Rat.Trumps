@@ -21,14 +21,14 @@ function api(d){update();let p=token.indexOf(d.token);if(d.action==='health')ret
  if(d.action==='leave'){left=true;return{ok:true}}
  if(d.action==='ack'){if(gate&&d.id===gate.id){gate.ack[p]=true;if(gate.ack.every(Boolean)){gate=null;rev++;tick=Date.now()}}return{ok:true,room:snapshot(p)}}
  if(d.rev!==rev)return{ok:true,error:'stale',room:snapshot(p)};
- if(d.action==='ready'){ready[p]=true;if(ready.every(Boolean)){ready=[false,false];s=R.game();s.decks=[RATS.slice(0,16),RATS.slice(16)];s.hands=[['Foresight','DoubleDown','RoyalChallenge'],['Pickpocket','Sabotage','Reinforcements']];event('deal',null)}else rev++}
+ if(d.action==='ready'){ready[p]=true;if(ready.every(Boolean)){ready=[false,false];s=R.game();s.matchId=require('node:crypto').randomBytes(16).toString('hex');s.decks=[RATS.slice(0,16),RATS.slice(16)];s.hands=[['Foresight','DoubleDown','RoyalChallenge'],['Pickpocket','Sabotage','Reinforcements']];event('deal',null)}else rev++}
  if(d.action==='choose'&&p===s.turn&&s.phase==='choose'){s.selected=d.attribute;s.phase='reaction';phase()}
  if(d.action==='cast'&&R.can(s,p,d.spell)){const before=clone(s),slot=s.hands[p].indexOf(d.spell),eff=R.cast(s,p,d.spell);if(s.phase==='thinking')s.phase='choose';event('cast',before,{p,k:d.spell,slot,stolen:eff.stolen?.id,peek:d.spell==='Foresight'?s.decks[1-p][0].id:undefined})}
  return{ok:true,room:snapshot(p)};
 }
 http.createServer((req,res)=>{
  if(req.url==='/fixture-ending'&&req.method==='POST'){
-   const winner=RATS[30],loser=RATS[0];s=R.game();s.decks=[[winner,...RATS.filter(c=>c!==winner&&c!==loser)],[loser]];
+   const winner=RATS[30],loser=RATS[0],matchId=s.matchId;s=R.game();s.matchId=matchId;s.decks=[[winner,...RATS.filter(c=>c!==winner&&c!==loser)],[loser]];
    s.turn=0;s.phase='reaction';s.selected=0;s.hands=[[null,null,null],[null,null,null]];const before=clone(s);
    R.resolve(s);event('reveal',before);res.end('ok');return;
  }

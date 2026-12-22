@@ -36,7 +36,7 @@ function client(url,storage=new Map(),session=new Map()){
     requestAnimationFrame:()=>++timerId,cancelAnimationFrame(){},performance:{now:()=>Date.now()},matchMedia:()=>({matches:false}),
     setInterval:(f)=>{const i=setInterval(f,80);intervals.add(i);return i},clearInterval,clearTimeout,setTimeout});
   const run=code=>vm.runInContext(code,ctx);
-  for(const name of ['pack.js','rules.js','language.js','music.js','game.js','online.js'])run(read(name));
+  for(const name of ['pack.js','rules.js','language.js','music.js','collection.js','game.js','collection-ui.js','online.js'])run(read(name));
   return {run,ids,session,storage,close(){for(const i of intervals)clearInterval(i)},cast(k){const b=ids.hand0.children.find(e=>e.dataset.spell===k);assert(b&&!b.disabled,k);ids.hand0.onclick({target:b})},
     select(i){const b=ids.rat0.children.find(e=>e.dataset.stat===String(i));assert(b&&!b.disabled);ids.rat0.onclick({target:b})}};
 }
@@ -79,8 +79,18 @@ async function wait(f,label,ms=20000){const end=Date.now()+ms;while(Date.now()<e
   await fetch(url+'fixture-ending',{method:'POST'});
   await wait(()=>[A,B].every(c=>c.run('s.fin')&&!c.ids.endAgain.disabled),'ending');
   assert.equal(A.run('s.finalWinner'),0);assert.equal(B.run('s.finalWinner'),1);
+  await wait(()=>A.run('RatCollection.state().packs===4')&&B.run('RatCollection.state().packs===3'),'both match rewards');
+  const oldMatch=A.run('s.matchId');
+  assert.equal(B.run('s.matchId'),oldMatch);
+  // Duplicate claim after reconnect cannot issue another pack.
+  await B.run("RatCollection.claim('online:'+s.matchId,s.finalWinner)");
+  assert.equal(B.run('RatCollection.state().packs'),3);
+  B.close();B=client(url,B.storage,B.session);
+  await wait(()=>B.run('s?.fin')&&B.ids.endAgain.onclick,'finished reconnect');
+  assert.equal(B.run('RatCollection.state().packs'),3);
   A.ids.endAgain.onclick();B.ids.endAgain.onclick();
   await wait(()=>[A,B].every(c=>c.run('s.round===1&&!s.fin&&!locked')),'rematch');
+  assert.notEqual(A.run('s.matchId'),oldMatch);assert.equal(A.run('RatCollection.state().packs'),4);
   B.close();C=client(url,B.storage,B.session);
   await wait(()=>C.run('s&&s.round===1&&!locked'),'session recovery');
   assert.equal(C.ids.playerName.textContent,'Вы');assert.equal(C.run('Music.index'),1);

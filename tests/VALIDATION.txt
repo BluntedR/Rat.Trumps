@@ -1,8 +1,9 @@
-Rat Trumps Plus v1.2
-PASS 1,000 rule simulations, 61,930 rounds.
-PASS 25 simulated solo controller matches and track changes without game or clock mutation.
-PASS two simulated online players, separate EN/RU music choices, rematch and reconnect.
-PASS mocked media elements, track rotation, preference persistence, mute during switching, scene continuity, ducking and visibility.
-PASS FFmpeg decoded the seven bundled MP3s. Three new themes measured within 0.1 LU of one another.
-PASS original art, rules, character data, online client and PHP payloads unchanged since 1.1.1.
-Browser smoke test attempted. Chromium executable unavailable. Visual layout, listening, browser-specific loop boundaries and live PHP hosting still need a real client test.
+Rat Trumps Plus v1.3
+PASS 1,000 rule simulations, 61,930 rounds, including conservation, recharges, draws and divine rules.
+PASS 25 complete simulated solo controller matches (4,667 steps) with rewards; pack UI/opening, individual and all-card reveal, collection inspection, EN/RU and menu/clock isolation.
+PASS two simulated online players, EN/RU, both magic casts, reveal, settlement, win/loss rewards, duplicate claim prevention, finished match reconnect, fresh rematch ID and departure.
+PASS 221 pack openings, advertised rarity cutoffs, guaranteed Rare+, exact duplicate token payouts, token crafting and no duplicate crafting, partial pack recovery, malformed and unavailable save handling.
+PASS original card stats, rule engine, online client, artwork and music payloads unchanged.
+PASS mocked media controls; old soundtrack settings retained.
+PHP source change inspected: new random match ID only; PHP CLI tests extended but not executable in this environment.
+Real Chromium binary absent; visual browser layout and live PHP hosting not verified here. Test both hosted clients before relying on multiplayer collection rewards.

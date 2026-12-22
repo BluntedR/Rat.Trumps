@@ -1,8 +1,32 @@
-# Rat Trumps Plus — v1.2
+# Rat Trumps Plus — v1.3
 
 Original illustrated rat card game: solo against the AI or private online matches with a friend.
 
 [Русская версия правил и инструкции](README-RU.md)
+
+## Version 1.3 — Packs & Collection
+
+The original 32 rats now form a permanent collection. Open **Packs & Collection** from the main menu. Two welcome packs let a new browser profile try the feature immediately. Complete a solo or online match for one pack; win for two packs total. A draw or a loss earns one. A cancelled or abandoned match earns nothing. A fresh online deal has a unique server-generated match ID; reopening the same completed match cannot reward the same browser again. Old matches begun before the upgrade do not grant collection rewards.
+
+- Each pack contains five original rats. Click the five card backs to reveal them individually, or select Reveal all. The final card is guaranteed Rare or better.
+- The first copy of a rat joins the album. Further copies automatically turn into tokens. Acquired cards are permanent and their Attributes never change.
+- Inspect a card in the album to see its original art and six Attributes. Missing cards may be crafted for the listed token cost.
+- Pack outcomes and rewards are committed before the reveal. Refresh or return to the menu partway through an opening to resume the same pack; it cannot be rerolled. Finish the pack before visiting the album.
+- View drop chances under Pack odds. All outcomes within a rarity are equally likely.
+
+| Rarity | First four cards (each) | Final card | Duplicate tokens | Craft cost |
+|---|---:|---:|---:|---:|
+| Common | 45% | 0% | 5 | 20 |
+| Uncommon | 28% | 0% | 10 | 40 |
+| Rare | 17% | 90% | 20 | 80 |
+| Epic | 8% | 8% | 40 | 160 |
+| Legendary | 2% | 2% | 80 | 320 |
+
+This first collection build is separate from the existing classic game, which still deals all 32 original fixed cards. Owning a card is not necessary to play with it. Deck building, expansion cards, trading and synchronised accounts are not implemented. Packs are earned by playing, never purchased.
+
+Collection progress is stored locally (rat-trumps-collection-v1 in browser local storage). Use the same browser profile and exact site origin (including HTTPS and www) to preserve progress. It is not shared with another browser or device, and clearing site data deletes the collection. A damaged or blocked save is not overwritten; temporary session progress is flagged onscreen. Secure browsers with Web Locks serialise simultaneous writes from different tabs; on unsupported browsers use one tab. This collection is for friendly play, not a server-authoritative economy.
+
+The update requires rat-game.php from this version for online rewards. Finish any current match before uploading. The API version remains 1.0 and game state is unchanged except for an additive match ID. The original music and artwork are reused.
 
 ## Version 1.2 — Choose your soundtrack
 
@@ -22,7 +46,7 @@ The gallery opens within the current tab and its back arrow returns to the game.
 
 ### Updating Rat House
 
-Extract the ZIP into the existing `RatTrumps/` folder, preserving subfolders and overwriting matching files. Leave the match storage folder alone. Refresh with Ctrl + Shift + R. Use the Update archive over v1.1.1, or the Full archive for a clean installation. PHP, gameplay rules and card data are unchanged.
+Extract the ZIP into the existing `RatTrumps/` folder, preserving subfolders and overwriting matching files. Leave the match storage folder alone. Refresh with Ctrl + Shift + R. Use the v1.3 Update archive over v1.2, or the Full archive for a clean installation. Update the PHP endpoint too so new online matches have reward IDs. Gameplay rules and card data are unchanged.
 
 The three new compositions are rendered with FluidSynth and the TimGM6mb instrument bank by Tim Brechbill and David Bolton. The optional generation source is in `tools/score.py`. Only completed MP3s play in the game. The instrument bank is not included.
 
@@ -40,7 +64,7 @@ browse the gallery before dealing. RU / EN, the master speaker toggle and the au
 
 1. In your hosting file manager, create a new folder called
    `Test/RatTrumps` alongside the existing `Test/rat-connect.php` connection test.
-2. Upload and extract the contents of the complete v1.2 ZIP into that folder
+2. Upload and extract the contents of the complete v1.3 ZIP into that folder
    (including `art/`, `music/`, all HTML/CSS/JS, `rat-game.php` and `rat-stats.php`).
    The `tests/` directory and documentation are optional for the website.
    Ensure the files are directly inside RatTrumps, not a second nested folder.
@@ -232,6 +256,8 @@ for five seconds after arrival. Each god has a distinctive atmosphere.
 | `style.css` | Responsive layout, cards and effects |
 | `landing.css` | Splash-screen layout and menu controls |
 | `pack.js` | Fixed bilingual roster and Attributes |
+| collection.js, collection-ui.js, collection.css | Local collection, pack rewards, opening and crafting |
+| tests/collection.cjs | Pack, claim, persistence and token tests |
 | `rules.js` | Independent engine: deals, spells, recharge, capture and AI |
 | `language.js` | English and Russian display strings |
 | `music.js`, `audio.css`, `music/` | Music player, controls and seven MP3s |
@@ -251,6 +277,7 @@ for five seconds after arrival. Each god has a distinctive atmosphere.
 From the extracted folder with Node.js:
 
 ```sh
+node tests/collection.cjs
 node tests/check.cjs 1000
 node tests/flow.cjs
 node tests/music.cjs

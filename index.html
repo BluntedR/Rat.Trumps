@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rat Trumps Plus · v1.2</title>
-  <link rel="stylesheet" href="style.css?v=120">
-  <link rel="stylesheet" href="landing.css?v=120">
-  <script defer src="pack.js?v=120"></script>
-  <script defer src="rules.js?v=120"></script>
-  <script defer src="language.js?v=120"></script>
-  <script defer src="music.js?v=120"></script>
-  <script defer src="game.js?v=120"></script>
-  <link rel="stylesheet" href="audio.css?v=120">
-  <script defer src="online.js?v=120"></script>
-  <link rel="stylesheet" href="online.css?v=120">
+  <title>Rat Trumps Plus · v1.3</title>
+  <link rel="stylesheet" href="style.css?v=130">
+  <link rel="stylesheet" href="landing.css?v=130">
+  <script defer src="pack.js?v=130"></script>
+  <script defer src="rules.js?v=130"></script>
+  <script defer src="language.js?v=130"></script>
+  <script defer src="music.js?v=130"></script>
+  <script defer src="collection.js?v=130"></script>
+  <script defer src="game.js?v=130"></script>
+  <script defer src="collection-ui.js?v=130"></script>
+  <link rel="stylesheet" href="collection.css?v=130">
+  <link rel="stylesheet" href="audio.css?v=130">
+  <script defer src="online.js?v=130"></script>
+  <link rel="stylesheet" href="online.css?v=130">
 </head>
 <body>
   <section id="landing" aria-labelledby="landingTitle" class="landing">
@@ -31,6 +34,7 @@
         <div class="landing-actions">
           <button id="landingPlay" class="landing-primary" data-text="playSolo">Play Solo</button>
           <button id="landingOnline" class="landing-secondary" data-text="playOnline">Play Online</button>
+          <button id="landingCollection" class="landing-secondary collection-entry"><span data-text="collectionTitle">Packs &amp; Collection</span><small id="collectionMenuCount"></small></button>
           <button id="landingRules" class="landing-secondary" data-text="how">How to play</button>
           <a id="landingGallery" class="landing-secondary" href="Gallery.html?lang=en" data-text="cardGallery">Card Gallery</a>
           <a class="landing-secondary" id="launcher" href="https://www.rathouse.co.uk/" data-text="backLauncher">← Back to Game Launcher</a>
@@ -40,6 +44,50 @@
         <div class="cover-card cover-sun"><img src="art/rats/031.webp" alt=""></div>
         <div class="cover-card cover-moon"><img src="art/rats/032.webp" alt=""></div>
       </div>
+    </div>
+  </section>
+  <section id="collectionScreen" class="collection-screen" hidden aria-labelledby="collectionTitle">
+    <div class="collection-header">
+      <button id="collectionBack" data-text="back">Back</button>
+      <div class="collection-settings">
+        <button id="collectionTrack" class="track-skip" type="button"></button>
+        <button id="collectionLanguage" type="button">RU</button>
+        <button id="collectionAudio" class="audio-button" type="button"></button>
+      </div>
+    </div>
+    <div class="collection-shell">
+      <h1 id="collectionTitle" data-text="collectionTitle">Packs &amp; Collection</h1>
+      <div class="collection-balances">
+        <div><span data-text="collectionLabel">Collection</span><b id="collectionCount">0 / 32</b></div>
+        <div><span data-text="packsLabel">Unopened packs</span><b id="collectionPacks">2</b></div>
+        <div><span data-text="tokenLabel">Rat Tokens</span><b id="collectionTokens">0</b></div>
+      </div>
+      <p id="collectionError" class="collection-warning" role="alert" hidden data-text="collectionError"></p>
+      <p id="collectionSaveWarning" class="collection-warning" hidden data-text="saveWarning"></p>
+      <div class="collection-tabs" role="tablist">
+        <button role="tab" id="packTab" aria-controls="packView" aria-selected="true" data-text="packsTab">Packs</button>
+        <button role="tab" id="albumTab" aria-controls="albumView" aria-selected="false" data-text="albumTab">Collection</button>
+      </div>
+      <section id="packView" role="tabpanel" aria-labelledby="packTab">
+        <div id="packSealed" class="pack-sealed">
+          <div class="pack-visual" aria-hidden="true"><img src="art/backs/Rat.webp" alt=""><div class="pack-band"><span>Rat Trumps</span><strong>5</strong></div></div>
+          <div class="pack-info"><h2 data-text="basePack">Original rat pack</h2><p data-text="packDescription"></p>
+            <button id="openPack" class="landing-primary" data-text="openPack">Open pack</button>
+            <p class="collection-muted" data-text="packEarn"></p>
+            <details><summary data-text="packOddsLabel">Pack odds</summary><div id="packOdds"></div></details>
+          </div>
+        </div>
+        <div id="packOpening" hidden>
+          <div class="pack-opening-title"><h2 data-text="revealPack">Reveal your rats</h2><p id="packResult" aria-live="polite"></p></div>
+          <div id="packCards" class="pack-cards"></div>
+          <div class="pack-actions"><button id="revealAll" data-text="revealAll">Reveal all</button><button id="finishPack" class="landing-primary" hidden data-text="finishPack">Finish pack</button></div>
+        </div>
+      </section>
+      <section id="albumView" role="tabpanel" aria-labelledby="albumTab" hidden>
+        <div class="album-heading"><p data-text="albumDescription"></p><label><span data-text="filterLabel">Filter</span> <select id="rarityFilter"></select></label></div>
+        <div id="albumGrid" class="album-grid"></div>
+      </section>
+      <p class="collection-footer" data-text="localCollection"></p>
     </div>
   </section>
   <section id="onlineLobby" class="online-lobby" hidden>

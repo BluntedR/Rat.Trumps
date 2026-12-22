@@ -13,7 +13,7 @@ const icons=[
 const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 let s=null,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=Music.muted,audio,effectsGain;
 // The main menu owns no match, clock or card deal.
-let onMenu=true,frameId=null,artReady=false,onlineMode=false;
+let onMenu=true,frameId=null,artReady=false,onlineMode=false,soloMatchId=null;
 const panel=$('modal'),scene=$('scene'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function installArt(){
   const files=['backs/Rat','backs/Magic','heavens/CloudLeft','heavens/CloudRight','heavens/Sky',
@@ -68,7 +68,7 @@ function tone(hz,end,seconds=.26,delay=0){
 const L=Language,t=L.t,attr=L.stat,sp=L.spell,who=p=>t(p?'opponent':'you'),lead=p=>t(p?'opponentChooses':'youChoose');
 const signed=n=>n>0?'+'+n:String(n);
 const audioSliders=svg('M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M6 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0');
-const trackButtons=['landingTrack','gameTrack','onlineTrack'];
+const trackButtons=['landingTrack','gameTrack','onlineTrack','collectionTrack'];
 function paintTracks(){
   const name=t('track'+Music.index);
   for(const id of trackButtons){
@@ -111,11 +111,11 @@ function showAudio(){
   $('effectVolume').oninput=e=>{setEffectVolume(Number(e.target.value)/100);$('effectValue').textContent=e.target.value+'%'};
   $('effectVolume').onchange=()=>tone(410,520);
 }
-for(const id of ['landingAudio','gameAudio','onlineAudio'])$(id).onclick=showAudio;
+for(const id of ['landingAudio','gameAudio','onlineAudio','collectionAudio'])$(id).onclick=showAudio;
 $('sound').onclick=$('landingSound').onclick=toggleSound;
 function staticLabels(){
   document.documentElement.lang=L.ru?'ru':'en-GB';
-  for(const id of ['language','landingLanguage']){
+  for(const id of ['language','landingLanguage','collectionLanguage']){
     $(id).textContent=L.ru?'EN':'RU';$(id).setAttribute('aria-label',t('language'));
   }
   $('landingPlay').textContent=t('playSolo');$('landingRules').textContent=t('how');
@@ -130,7 +130,8 @@ function staticLabels(){
   }
   soundIcon();
   paintTracks();
-  for(const id of ['landingAudio','gameAudio','onlineAudio']){$(id).innerHTML=audioSliders;$(id).title=t('audioSettings');$(id).setAttribute('aria-label',t('audioSettings'))}
+  for(const id of ['landingAudio','gameAudio','onlineAudio','collectionAudio']){$(id).innerHTML=audioSliders;$(id).title=t('audioSettings');$(id).setAttribute('aria-label',t('audioSettings'))}
+  if(typeof CollectionUI!=='undefined')CollectionUI.labels();
 }
 // Use the very same face for a played rat and a stolen rat.
 // A preview never highlights an Attribute or lets the player select it.
@@ -436,6 +437,7 @@ async function collect(remote=null){
 }
 async function ending(portraits){
   const w=s.finalWinner,card=portraits[w<0?0:w];
+  const claimId=onlineMode?(s.matchId?'online:'+s.matchId:null):(soloMatchId?'solo:'+soloMatchId:null);
   Music.setScene(w===0?'victory':w===1?'defeat':'draw');
   scene.className='ending '+(w===0?'victory':w===1?'defeat':'drawn');
   scene.hidden=false;
@@ -443,8 +445,19 @@ async function ending(portraits){
     <div class="end-panel"><div class="kicker">${t('finished')}</div><h2>${t(w===0?'matchWin':w===1?'matchLoss':'matchDraw')}</h2>
     <div class="end-portrait"><img src="${card.file}" alt="${L.card(card,'name')}"></div><p>${t(w<0?'bothEmpty':'allCaptured')}</p>
     <div class="end-counts"><div>${who(0)}<b>${s.decks[0].length}</b></div><div>${who(1)}<b>${s.decks[1].length}</b></div>${s.pot.length?'<div>'+t('pot')+'<b>'+s.pot.length+'</b></div>':''}</div>
+    <div class="end-reward" data-claim="${claimId||''}" aria-live="polite"></div>
     <div class="end-actions"><button id="endAgain" class="end-again">${t('again')}</button><button id="endMenu" class="end-menu">${t('mainMenu')}</button><button id="endAudio" class="end-menu audio-button" aria-label="${t('audioSettings')}" title="${t('audioSettings')}">${audioSliders}</button></div></div>`;
   scene.querySelector('#endAudio').onclick=showAudio;
+  const rewardNode=scene.querySelector('.end-reward');
+  if(claimId){
+    // The persistent claim ID makes reconnecting to a finished match safe.
+    try{
+      await RatCollection.claim(claimId,w);
+      const earned=RatCollection.state().claims[claimId];
+      rewardNode.textContent=t(earned===2?'rewardTwo':earned===1?'rewardOne':'rewardError')+(RatCollection.persistent?'':' · '+t('rewardTemporary'));
+      CollectionUI.labels();
+    }catch{rewardNode.textContent=t('rewardError')}
+  }else rewardNode.textContent=t('rewardUnavailable');
   const panel=scene.querySelector('.end-panel');
   if(w===0){[392,494,587,784,880].forEach((n,i)=>tone(n,n*1.04,.55,i*.16))}
   else if(w===1){tone(196,98,1.3);tone(147,73,1.5,.4)}
@@ -466,7 +479,7 @@ async function start(){
     previous=performance.now();
     if(frameId===null)frameId=requestAnimationFrame(frame);
   }
-  lock();scene.hidden=true;scene.innerHTML='';s=Rules.game();glimpse=false;
+  lock();scene.hidden=true;scene.innerHTML='';s=Rules.game();soloMatchId=RatCollection.id();glimpse=false;
   for(const p of [0,1])$('rat'+p).removeAttribute('style');
   render();
   const cards=[...document.querySelectorAll('.rat,.spell')];
@@ -519,10 +532,10 @@ const showRules=()=>{showModal(`<h2>${t('how')}</h2><p>${t('rulesStart')}</p><p>
   <h3>${t('ratMagic')}</h3><p>${t(onlineMode?'onlineMagicRules':'rulesMagic')}</p><p>${t('rulesCharge')}</p>
   <ul>${Object.keys(spells).map(k=>{const [name,effect,when]=sp(k);return '<li><strong>'+name+'</strong> · '+effect+' '+when+'</li>'}).join('')}</ul>
   <p>${t('rulesPick')}</p><h3>${t('divine')}</h3><p>${t('rulesGods')}</p>
-  <p><a href="Gallery.html?lang=${L.ru?'ru':'en'}" id="rulesGallery">${t('gallery')}</a></p><p>${t('onlineRule')}</p><p>${t('solo')}</p>`);$('inside').querySelector('#rulesGallery').onclick=showGallery};
+  <p><a href="Gallery.html?lang=${L.ru?'ru':'en'}" id="rulesGallery">${t('gallery')}</a></p><p>${t('onlineRule')}</p><p>${t('collectionRules')}</p><p>${t('solo')}</p>`);$('inside').querySelector('#rulesGallery').onclick=showGallery};
 $('help').onclick=$('landingRules').onclick=showRules;
 function toggleLanguage(){if(locked||panel.open)return;L.toggle();staticLabels();if(!onMenu){render();if(task)timerLabel()}if(onlineMode)Online.labels()}
-$('language').onclick=$('landingLanguage').onclick=toggleLanguage;
+$('language').onclick=$('landingLanguage').onclick=$('collectionLanguage').onclick=toggleLanguage;
 $('landingPlay').onclick=()=>{if(onMenu&&!onlineMode&&!panel.open)start()};
 // A fresh visit only displays the menu. Do not start a match or a clock here.
 staticLabels();

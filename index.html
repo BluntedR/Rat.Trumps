@@ -1,1 +1,45 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rat Trumps Plus</title><link rel="stylesheet" href="style.css?v=05"></head><body><header><h1>Rat Trumps <em>Plus</em></h1><button id="restart">New match</button></header><main><div id="score"></div><div id="status" aria-live="polite"></div><div class="arena"><section><h2>You</h2><div id="p0" class="card"></div><div id="h0" class="hand"></div><div id="d0" class="pile"></div></section><section><h2>Opponent</h2><div id="p1" class="card"></div><div id="h1" class="hand"></div><div id="d1" class="pile"></div></section></div><div id="controls"></div><div id="event" hidden></div><div id="log" aria-live="polite"></div><details><summary>Rat Magic & Divine rules</summary><div id="rules"></div></details></main><script src="game.js?v=05"></script></body></html>
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rat Trumps Plus · v0.6</title>
+  <link rel="stylesheet" href="style.css?v=060">
+  <script defer src="pack.js?v=060"></script>
+  <script defer src="rules.js?v=060"></script>
+  <script defer src="game.js?v=060"></script>
+</head>
+<body>
+  <header>
+    <h1><span class="crown" aria-hidden="true">♕</span> Rat Trumps <i>Plus</i></h1>
+    <div class="tally"><span id="round"></span><span id="pot"></span></div>
+    <nav>
+      <button id="sound" aria-label="Mute sounds"></button>
+      <button id="help">Rules</button><button id="restart">New match</button>
+    </nav>
+  </header>
+  <main>
+    <section class="banner" aria-live="polite">
+      <div id="law"></div><h2 id="status"></h2><div id="note"></div>
+    </section>
+    <div class="board">
+      <div class="label left">Rat Magic</div>
+      <div class="seat" id="seat0">You <span id="deck0"></span></div>
+      <div class="seat" id="seat1">Opponent <span id="deck1"></span></div>
+      <div class="label right">Rat Magic</div>
+      <section class="hand" id="hand0" aria-label="Your Rat Magic"></section>
+      <article id="rat0" class="rat" aria-label="Your rat"></article>
+      <div class="versus" aria-hidden="true"><span>VS</span></div>
+      <article id="rat1" class="rat" aria-label="Opponent's rat"></article>
+      <section class="hand" id="hand1" aria-label="Opponent's Rat Magic"></section>
+    </div>
+    <div class="actions">
+      <button id="play" disabled>Play STAT</button>
+      <div id="timer" hidden><span id="progress"></span></div>
+      <div id="last"></div>
+    </div>
+  </main>
+  <div id="scene" hidden role="status"></div>
+  <dialog id="modal"><div id="inside"></div><button id="close">Resume</button></dialog>
+</body>
+</html>

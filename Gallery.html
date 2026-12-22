@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rat Trumps · Base Pack</title>
+<style>
+/* The page feels like a dark cloth behind the pictures. */
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f7ecdb;--gold:#e5c486;--line:#524c48}
+body{margin:0;background:radial-gradient(ellipse at top,#273043 0,transparent 58rem),#121720;color:var(--ink);font:16px/1.35 Georgia,'Times New Roman',serif;min-height:100vh}
+main{width:min(1520px,94%);margin:0 auto 55px}
+header{padding:42px 0 24px;text-align:center;position:relative}
+h1{font-size:clamp(38px,6vw,78px);font-weight:normal;line-height:1;margin:8px 0 16px;letter-spacing:-.04em}
+#sub,small,nav button,#lang,dialog button{font:600 12px/1.5 system-ui,sans-serif}
+#sub{color:var(--gold);text-transform:uppercase;letter-spacing:.25em}
+#sub:before,#sub:after{content:"✧";padding:0 12px}
+#lang{position:absolute;top:15px;right:0}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 0 26px}
+button{color:inherit;background:#141b25;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 16px;font:inherit}
+button:hover,button:focus-visible,button[aria-pressed=true]{color:var(--gold);outline:1px solid var(--gold);outline-offset:2px}
+nav button{color:var(--t,var(--ink))}
+/* Every picture keeps its full square. The words are separate and can change. */
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,45%),1fr));gap:18px}
+.tile{border:1px solid var(--t);background:#1b222e;border-radius:12px;padding:0 0 14px;overflow:hidden;text-align:left;position:relative;width:100%;max-width:520px;justify-self:center;box-shadow:0 8px 14px #0003}
+.tile img,dialog img{width:100%;display:block;aspect-ratio:1;object-fit:contain}
+.tile img{border-bottom:1px solid var(--t)}
+.tile b,.tile small,.tile span{display:block;margin:0 14px}
+.tile small{color:var(--t);letter-spacing:.12em;text-transform:uppercase;font-size:10px;margin-top:12px}
+.tile b{font-size:clamp(18px,2.1vw,24px);font-weight:400;margin-top:2px}
+.tile span{font-size:15px;color:#c5c6cf;font-style:italic}
+/* The large view stays inside the window. */
+dialog{padding:0;width:min(1024px,95vw,calc(100dvh - 106px));background:#182131;color:var(--ink);border:1px solid var(--t);border-radius:10px;overflow:hidden}
+dialog::backdrop{background:#050a12ed}
+footer{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:6px;text-align:center}
+footer strong{font-weight:400;font-size:19px}
+footer small{display:block;color:var(--t)}
+dialog button{font-size:20px;padding:4px 12px}
+#close{position:absolute;right:10px;top:10px;background:#10131ee0;color:white}
+@media(max-width:600px){
+ #grid{gap:10px}.tile b,.tile small,.tile span{margin-left:9px;margin-right:6px}
+ .tile span{font-size:13px}.tile small{font-size:9px;letter-spacing:.05em}
+ nav button{padding:6px 9px}#sub{font-size:10px}footer strong{font-size:16px}
+}
+</style>
+<main>
+<header><button id="lang" type="button">Русский</button><h1>Rat Trumps</h1><div id="sub"></div></header>
+<nav></nav><div id="grid"></div>
+</main>
+<dialog id="viewer" aria-labelledby="name">
+<button id="close">×</button><img id="large" alt="">
+<footer><button id="prev">‹</button><div><strong id="name"></strong><small id="role"></small></div><button id="next">›</button></footer>
+</dialog>
+<script>
+const rats=[
+  {
+    "id": "001",
+    "name": "Crumb",
+    "rarity": "Common",
+    "role": "Baker",
+    "file": "art/rats/001.webp",
+    "name_ru": "Крошка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Пекарь"
+  },
+  {
+    "id": "002",
+    "name": "Grub",
+    "rarity": "Common",
+    "role": "Mushroom forager",
+    "file": "art/rats/002.webp",
+    "name_ru": "Грибник",
+    "rarity_ru": "Обычная",
+    "role_ru": "Собиратель грибов"
+  },
+  {
+    "id": "003",
+    "name": "Soot",
+    "rarity": "Common",
+    "role": "Blacksmith",
+    "file": "art/rats/003.webp",
+    "name_ru": "Сажа",
+    "rarity_ru": "Обычная",
+    "role_ru": "Кузнец"
+  },
+  {
+    "id": "004",
+    "name": "Midge",
+    "rarity": "Common",
+    "role": "Beekeeper",
+    "file": "art/rats/004.webp",
+    "name_ru": "Мошка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Пчеловод"
+  },
+  {
+    "id": "005",
+    "name": "Scuttle",
+    "rarity": "Common",
+    "role": "Village courier",
+    "file": "art/rats/005.webp",
+    "name_ru": "Шустрик",
+    "rarity_ru": "Обычная",
+    "role_ru": "Почтальон"
+  },
+  {
+    "id": "006",
+    "name": "Nibble",
+    "rarity": "Common",
+    "role": "Cheesemaker",
+    "file": "art/rats/006.webp",
+    "name_ru": "Лакомка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Сыровар"
+  },
+  {
+    "id": "007",
+    "name": "Dusty",
+    "rarity": "Common",
+    "role": "Potter",
+    "file": "art/rats/007.webp",
+    "name_ru": "Пылинка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Гончар"
+  },
+  {
+    "id": "008",
+    "name": "Pip",
+    "rarity": "Common",
+    "role": "Folk musician",
+    "file": "art/rats/008.webp",
+    "name_ru": "Пип",
+    "rarity_ru": "Обычная",
+    "role_ru": "Бродячий музыкант"
+  },
+  {
+    "id": "009",
+    "name": "Stump",
+    "rarity": "Common",
+    "role": "Woodcutter",
+    "file": "art/rats/009.webp",
+    "name_ru": "Пенёк",
+    "rarity_ru": "Обычная",
+    "role_ru": "Дровосек"
+  },
+  {
+    "id": "010",
+    "name": "Smudge",
+    "rarity": "Common",
+    "role": "Chimney sweep",
+    "file": "art/rats/010.webp",
+    "name_ru": "Клякса",
+    "rarity_ru": "Обычная",
+    "role_ru": "Трубочист"
+  },
+  {
+    "id": "011",
+    "name": "Flint",
+    "rarity": "Common",
+    "role": "Lamplighter",
+    "file": "art/rats/011.webp",
+    "name_ru": "Кремень",
+    "rarity_ru": "Обычная",
+    "role_ru": "Фонарщик"
+  },
+  {
+    "id": "012",
+    "name": "Muck",
+    "rarity": "Common",
+    "role": "Turnip farmer",
+    "file": "art/rats/012.webp",
+    "name_ru": "Замарашка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Огородница"
+  },
+  {
+    "id": "013",
+    "name": "Button",
+    "rarity": "Uncommon",
+    "role": "Travelling tailor",
+    "file": "art/rats/013.webp",
+    "name_ru": "Пуговка",
+    "rarity_ru": "Необычная",
+    "role_ru": "Странствующая портниха"
+  },
+  {
+    "id": "014",
+    "name": "Snag",
+    "rarity": "Uncommon",
+    "role": "River hunter",
+    "file": "art/rats/014.webp",
+    "name_ru": "Коряга",
+    "rarity_ru": "Необычная",
+    "role_ru": "Речной охотник"
+  },
+  {
+    "id": "015",
+    "name": "Rust",
+    "rarity": "Uncommon",
+    "role": "Clockmaker",
+    "file": "art/rats/015.webp",
+    "name_ru": "Ржавчик",
+    "rarity_ru": "Необычная",
+    "role_ru": "Часовщик"
+  },
+  {
+    "id": "016",
+    "name": "Drip",
+    "rarity": "Uncommon",
+    "role": "Rain alchemist",
+    "file": "art/rats/016.webp",
+    "name_ru": "Капля",
+    "rarity_ru": "Необычная",
+    "role_ru": "Алхимик дождя"
+  },
+  {
+    "id": "017",
+    "name": "Gravel",
+    "rarity": "Uncommon",
+    "role": "Mountain guide",
+    "file": "art/rats/017.webp",
+    "name_ru": "Камешек",
+    "rarity_ru": "Необычная",
+    "role_ru": "Горный проводник"
+  },
+  {
+    "id": "018",
+    "name": "Thimble",
+    "rarity": "Uncommon",
+    "role": "Travelling apothecary",
+    "file": "art/rats/018.webp",
+    "name_ru": "Напёрсток",
+    "rarity_ru": "Необычная",
+    "role_ru": "Странствующая травница"
+  },
+  {
+    "id": "019",
+    "name": "Skulk",
+    "rarity": "Uncommon",
+    "role": "Midnight scout",
+    "file": "art/rats/019.webp",
+    "name_ru": "Тень",
+    "rarity_ru": "Необычная",
+    "role_ru": "Ночной разведчик"
+  },
+  {
+    "id": "020",
+    "name": "Scrap",
+    "rarity": "Uncommon",
+    "role": "Treasure merchant",
+    "file": "art/rats/020.webp",
+    "name_ru": "Искра",
+    "rarity_ru": "Необычная",
+    "role_ru": "Торговка сокровищами"
+  },
+  {
+    "id": "021",
+    "name": "Bramble",
+    "rarity": "Rare",
+    "role": "Royal archer",
+    "file": "art/rats/021.webp",
+    "name_ru": "Ежевика",
+    "rarity_ru": "Редкая",
+    "role_ru": "Королевская лучница"
+  },
+  {
+    "id": "022",
+    "name": "Mosswhisker",
+    "rarity": "Rare",
+    "role": "Woodland healer",
+    "file": "art/rats/022.webp",
+    "name_ru": "Мохоус",
+    "rarity_ru": "Редкая",
+    "role_ru": "Лесной целитель"
+  },
+  {
+    "id": "023",
+    "name": "Cheese Baron",
+    "rarity": "Rare",
+    "role": "Lord of the cellars",
+    "file": "art/rats/023.webp",
+    "name_ru": "Сырный барон",
+    "rarity_ru": "Редкая",
+    "role_ru": "Хозяин погребов"
+  },
+  {
+    "id": "024",
+    "name": "Reed",
+    "rarity": "Rare",
+    "role": "River swordsman",
+    "file": "art/rats/024.webp",
+    "name_ru": "Тростник",
+    "rarity_ru": "Редкая",
+    "role_ru": "Речной мечник"
+  },
+  {
+    "id": "025",
+    "name": "Thorn",
+    "rarity": "Rare",
+    "role": "Knight of the Rose",
+    "file": "art/rats/025.webp",
+    "name_ru": "Колючка",
+    "rarity_ru": "Редкая",
+    "role_ru": "Рыцарь Розы"
+  },
+  {
+    "id": "026",
+    "name": "Patch",
+    "rarity": "Rare",
+    "role": "Skyship captain",
+    "file": "art/rats/026.webp",
+    "name_ru": "Лоскут",
+    "rarity_ru": "Редкая",
+    "role_ru": "Капитан небесного корабля"
+  },
+  {
+    "id": "027",
+    "name": "Stormtail",
+    "rarity": "Epic",
+    "role": "Sky marshal",
+    "file": "art/rats/027.webp",
+    "name_ru": "Грозохвост",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Маршал небес"
+  },
+  {
+    "id": "028",
+    "name": "Nightshade",
+    "rarity": "Epic",
+    "role": "Enchantress of moths",
+    "file": "art/rats/028.webp",
+    "name_ru": "Паслён",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Повелительница мотыльков"
+  },
+  {
+    "id": "029",
+    "name": "Deepseer",
+    "rarity": "Epic",
+    "role": "Tide sage",
+    "file": "art/rats/029.webp",
+    "name_ru": "Глубиновидец",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Мудрец приливов"
+  },
+  {
+    "id": "030",
+    "name": "Willow",
+    "rarity": "Epic",
+    "role": "Guardian of spring",
+    "file": "art/rats/030.webp",
+    "name_ru": "Ива",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Хранительница весны"
+  },
+  {
+    "id": "031",
+    "name": "Ember King",
+    "rarity": "Legendary",
+    "role": "Sovereign of the sun",
+    "file": "art/rats/031.webp",
+    "name_ru": "Пламенный король",
+    "rarity_ru": "Легендарная",
+    "role_ru": "Владыка солнца"
+  },
+  {
+    "id": "032",
+    "name": "Lunara",
+    "rarity": "Legendary",
+    "role": "Queen of the moon",
+    "file": "art/rats/032.webp",
+    "name_ru": "Лунара",
+    "rarity_ru": "Легендарная",
+    "role_ru": "Владычица луны"
+  }
+];
+const $=q=>document.querySelector(q);
+const tiers=[...new Set(rats.map(x=>x.rarity))], colours=['#bdc9d6','#72d9a6','#7fbcff','#d7a2ff','#ffcd64'];
+let ru=false,tier=-1,shown=[],pos=0;
+function label(x,field){return x[ru?field+'_ru':field]}
+function colour(x){return colours[tiers.indexOf(x.rarity)]}
+function paint(){
+ document.documentElement.lang=ru?'ru':'en';
+ $('#sub').textContent=ru?'Базовый набор · 32 карты':'Base pack · 32 portraits';
+ $('#lang').textContent=ru?'English':'Русский';
+ $('nav').replaceChildren();
+ for(let i=-1;i<5;i++){
+  const group=rats.filter(x=>i<0||x.rarity===tiers[i]);
+  let b=document.createElement('button');
+  b.textContent=(i<0?(ru?'Все':'All'):label(group[0],'rarity'))+'  ·  '+group.length;
+  b.setAttribute('aria-pressed',String(tier===i));
+  if(i>=0)b.style.setProperty('--t',colours[i]);
+  b.onclick=()=>{tier=i;paint();$('nav').children[i+1].focus({preventScroll:true})};
+  $('nav').append(b);
+ }
+ shown=rats.filter(x=>tier<0||x.rarity===tiers[tier]);
+ $('#grid').replaceChildren();
+ shown.forEach((x,i)=>{
+  const b=document.createElement('button');
+  b.className='tile';b.style.setProperty('--t',colour(x));
+  b.innerHTML='<img alt="" src="'+x.file+'"><small>'+x.id+' · '+label(x,'rarity')+'</small><b>'+label(x,'name')+'</b><span>'+label(x,'role')+'</span>';
+  b.onclick=()=>{show(i);$('#viewer').showModal()};
+  $('#grid').append(b);
+ });
+ $('#prev').ariaLabel=ru?'Назад':'Previous';$('#next').ariaLabel=ru?'Далее':'Next';$('#close').ariaLabel=ru?'Закрыть':'Close';
+}
+function show(index){
+ pos=(index+shown.length)%shown.length;const x=shown[pos];
+ $('#large').src=x.file;$('#viewer').style.setProperty('--t',colour(x));
+ $('#name').textContent=x.id+' · '+label(x,'name');
+ $('#role').textContent=label(x,'role')+' · '+label(x,'rarity');
+}
+$('#lang').onclick=()=>{ru=!ru;paint()};
+$('#close').onclick=()=>$('#viewer').close();
+$('#prev').onclick=()=>show(pos-1);$('#next').onclick=()=>show(pos+1);
+$('#viewer').onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)};
+$('#viewer').onclick=e=>{if(e.target===$('#viewer'))$('#viewer').close()};
+paint();
+</script>
+</html>

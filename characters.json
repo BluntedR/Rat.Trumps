@@ -1,0 +1,322 @@
+[
+  {
+    "id": "001",
+    "name": "Crumb",
+    "rarity": "Common",
+    "role": "Baker",
+    "file": "art/rats/001.webp",
+    "name_ru": "Крошка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Пекарь"
+  },
+  {
+    "id": "002",
+    "name": "Grub",
+    "rarity": "Common",
+    "role": "Mushroom forager",
+    "file": "art/rats/002.webp",
+    "name_ru": "Грибник",
+    "rarity_ru": "Обычная",
+    "role_ru": "Собиратель грибов"
+  },
+  {
+    "id": "003",
+    "name": "Soot",
+    "rarity": "Common",
+    "role": "Blacksmith",
+    "file": "art/rats/003.webp",
+    "name_ru": "Сажа",
+    "rarity_ru": "Обычная",
+    "role_ru": "Кузнец"
+  },
+  {
+    "id": "004",
+    "name": "Midge",
+    "rarity": "Common",
+    "role": "Beekeeper",
+    "file": "art/rats/004.webp",
+    "name_ru": "Мошка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Пчеловод"
+  },
+  {
+    "id": "005",
+    "name": "Scuttle",
+    "rarity": "Common",
+    "role": "Village courier",
+    "file": "art/rats/005.webp",
+    "name_ru": "Шустрик",
+    "rarity_ru": "Обычная",
+    "role_ru": "Почтальон"
+  },
+  {
+    "id": "006",
+    "name": "Nibble",
+    "rarity": "Common",
+    "role": "Cheesemaker",
+    "file": "art/rats/006.webp",
+    "name_ru": "Лакомка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Сыровар"
+  },
+  {
+    "id": "007",
+    "name": "Dusty",
+    "rarity": "Common",
+    "role": "Potter",
+    "file": "art/rats/007.webp",
+    "name_ru": "Пылинка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Гончар"
+  },
+  {
+    "id": "008",
+    "name": "Pip",
+    "rarity": "Common",
+    "role": "Folk musician",
+    "file": "art/rats/008.webp",
+    "name_ru": "Пип",
+    "rarity_ru": "Обычная",
+    "role_ru": "Бродячий музыкант"
+  },
+  {
+    "id": "009",
+    "name": "Stump",
+    "rarity": "Common",
+    "role": "Woodcutter",
+    "file": "art/rats/009.webp",
+    "name_ru": "Пенёк",
+    "rarity_ru": "Обычная",
+    "role_ru": "Дровосек"
+  },
+  {
+    "id": "010",
+    "name": "Smudge",
+    "rarity": "Common",
+    "role": "Chimney sweep",
+    "file": "art/rats/010.webp",
+    "name_ru": "Клякса",
+    "rarity_ru": "Обычная",
+    "role_ru": "Трубочист"
+  },
+  {
+    "id": "011",
+    "name": "Flint",
+    "rarity": "Common",
+    "role": "Lamplighter",
+    "file": "art/rats/011.webp",
+    "name_ru": "Кремень",
+    "rarity_ru": "Обычная",
+    "role_ru": "Фонарщик"
+  },
+  {
+    "id": "012",
+    "name": "Muck",
+    "rarity": "Common",
+    "role": "Turnip farmer",
+    "file": "art/rats/012.webp",
+    "name_ru": "Замарашка",
+    "rarity_ru": "Обычная",
+    "role_ru": "Огородница"
+  },
+  {
+    "id": "013",
+    "name": "Button",
+    "rarity": "Uncommon",
+    "role": "Travelling tailor",
+    "file": "art/rats/013.webp",
+    "name_ru": "Пуговка",
+    "rarity_ru": "Необычная",
+    "role_ru": "Странствующая портниха"
+  },
+  {
+    "id": "014",
+    "name": "Snag",
+    "rarity": "Uncommon",
+    "role": "River hunter",
+    "file": "art/rats/014.webp",
+    "name_ru": "Коряга",
+    "rarity_ru": "Необычная",
+    "role_ru": "Речной охотник"
+  },
+  {
+    "id": "015",
+    "name": "Rust",
+    "rarity": "Uncommon",
+    "role": "Clockmaker",
+    "file": "art/rats/015.webp",
+    "name_ru": "Ржавчик",
+    "rarity_ru": "Необычная",
+    "role_ru": "Часовщик"
+  },
+  {
+    "id": "016",
+    "name": "Drip",
+    "rarity": "Uncommon",
+    "role": "Rain alchemist",
+    "file": "art/rats/016.webp",
+    "name_ru": "Капля",
+    "rarity_ru": "Необычная",
+    "role_ru": "Алхимик дождя"
+  },
+  {
+    "id": "017",
+    "name": "Gravel",
+    "rarity": "Uncommon",
+    "role": "Mountain guide",
+    "file": "art/rats/017.webp",
+    "name_ru": "Камешек",
+    "rarity_ru": "Необычная",
+    "role_ru": "Горный проводник"
+  },
+  {
+    "id": "018",
+    "name": "Thimble",
+    "rarity": "Uncommon",
+    "role": "Travelling apothecary",
+    "file": "art/rats/018.webp",
+    "name_ru": "Напёрсток",
+    "rarity_ru": "Необычная",
+    "role_ru": "Странствующая травница"
+  },
+  {
+    "id": "019",
+    "name": "Skulk",
+    "rarity": "Uncommon",
+    "role": "Midnight scout",
+    "file": "art/rats/019.webp",
+    "name_ru": "Тень",
+    "rarity_ru": "Необычная",
+    "role_ru": "Ночной разведчик"
+  },
+  {
+    "id": "020",
+    "name": "Scrap",
+    "rarity": "Uncommon",
+    "role": "Treasure merchant",
+    "file": "art/rats/020.webp",
+    "name_ru": "Искра",
+    "rarity_ru": "Необычная",
+    "role_ru": "Торговка сокровищами"
+  },
+  {
+    "id": "021",
+    "name": "Bramble",
+    "rarity": "Rare",
+    "role": "Royal archer",
+    "file": "art/rats/021.webp",
+    "name_ru": "Ежевика",
+    "rarity_ru": "Редкая",
+    "role_ru": "Королевская лучница"
+  },
+  {
+    "id": "022",
+    "name": "Mosswhisker",
+    "rarity": "Rare",
+    "role": "Woodland healer",
+    "file": "art/rats/022.webp",
+    "name_ru": "Мохоус",
+    "rarity_ru": "Редкая",
+    "role_ru": "Лесной целитель"
+  },
+  {
+    "id": "023",
+    "name": "Cheese Baron",
+    "rarity": "Rare",
+    "role": "Lord of the cellars",
+    "file": "art/rats/023.webp",
+    "name_ru": "Сырный барон",
+    "rarity_ru": "Редкая",
+    "role_ru": "Хозяин погребов"
+  },
+  {
+    "id": "024",
+    "name": "Reed",
+    "rarity": "Rare",
+    "role": "River swordsman",
+    "file": "art/rats/024.webp",
+    "name_ru": "Тростник",
+    "rarity_ru": "Редкая",
+    "role_ru": "Речной мечник"
+  },
+  {
+    "id": "025",
+    "name": "Thorn",
+    "rarity": "Rare",
+    "role": "Knight of the Rose",
+    "file": "art/rats/025.webp",
+    "name_ru": "Колючка",
+    "rarity_ru": "Редкая",
+    "role_ru": "Рыцарь Розы"
+  },
+  {
+    "id": "026",
+    "name": "Patch",
+    "rarity": "Rare",
+    "role": "Skyship captain",
+    "file": "art/rats/026.webp",
+    "name_ru": "Лоскут",
+    "rarity_ru": "Редкая",
+    "role_ru": "Капитан небесного корабля"
+  },
+  {
+    "id": "027",
+    "name": "Stormtail",
+    "rarity": "Epic",
+    "role": "Sky marshal",
+    "file": "art/rats/027.webp",
+    "name_ru": "Грозохвост",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Маршал небес"
+  },
+  {
+    "id": "028",
+    "name": "Nightshade",
+    "rarity": "Epic",
+    "role": "Enchantress of moths",
+    "file": "art/rats/028.webp",
+    "name_ru": "Паслён",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Повелительница мотыльков"
+  },
+  {
+    "id": "029",
+    "name": "Deepseer",
+    "rarity": "Epic",
+    "role": "Tide sage",
+    "file": "art/rats/029.webp",
+    "name_ru": "Глубиновидец",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Мудрец приливов"
+  },
+  {
+    "id": "030",
+    "name": "Willow",
+    "rarity": "Epic",
+    "role": "Guardian of spring",
+    "file": "art/rats/030.webp",
+    "name_ru": "Ива",
+    "rarity_ru": "Эпическая",
+    "role_ru": "Хранительница весны"
+  },
+  {
+    "id": "031",
+    "name": "Ember King",
+    "rarity": "Legendary",
+    "role": "Sovereign of the sun",
+    "file": "art/rats/031.webp",
+    "name_ru": "Пламенный король",
+    "rarity_ru": "Легендарная",
+    "role_ru": "Владыка солнца"
+  },
+  {
+    "id": "032",
+    "name": "Lunara",
+    "rarity": "Legendary",
+    "role": "Queen of the moon",
+    "file": "art/rats/032.webp",
+    "name_ru": "Лунара",
+    "rarity_ru": "Легендарная",
+    "role_ru": "Владычица луны"
+  }
+]

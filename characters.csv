@@ -1,0 +1,33 @@
+﻿id,name,rarity,role,file,name_ru,rarity_ru,role_ru
+001,Crumb,Common,Baker,art/rats/001.webp,Крошка,Обычная,Пекарь
+002,Grub,Common,Mushroom forager,art/rats/002.webp,Грибник,Обычная,Собиратель грибов
+003,Soot,Common,Blacksmith,art/rats/003.webp,Сажа,Обычная,Кузнец
+004,Midge,Common,Beekeeper,art/rats/004.webp,Мошка,Обычная,Пчеловод
+005,Scuttle,Common,Village courier,art/rats/005.webp,Шустрик,Обычная,Почтальон
+006,Nibble,Common,Cheesemaker,art/rats/006.webp,Лакомка,Обычная,Сыровар
+007,Dusty,Common,Potter,art/rats/007.webp,Пылинка,Обычная,Гончар
+008,Pip,Common,Folk musician,art/rats/008.webp,Пип,Обычная,Бродячий музыкант
+009,Stump,Common,Woodcutter,art/rats/009.webp,Пенёк,Обычная,Дровосек
+010,Smudge,Common,Chimney sweep,art/rats/010.webp,Клякса,Обычная,Трубочист
+011,Flint,Common,Lamplighter,art/rats/011.webp,Кремень,Обычная,Фонарщик
+012,Muck,Common,Turnip farmer,art/rats/012.webp,Замарашка,Обычная,Огородница
+013,Button,Uncommon,Travelling tailor,art/rats/013.webp,Пуговка,Необычная,Странствующая портниха
+014,Snag,Uncommon,River hunter,art/rats/014.webp,Коряга,Необычная,Речной охотник
+015,Rust,Uncommon,Clockmaker,art/rats/015.webp,Ржавчик,Необычная,Часовщик
+016,Drip,Uncommon,Rain alchemist,art/rats/016.webp,Капля,Необычная,Алхимик дождя
+017,Gravel,Uncommon,Mountain guide,art/rats/017.webp,Камешек,Необычная,Горный проводник
+018,Thimble,Uncommon,Travelling apothecary,art/rats/018.webp,Напёрсток,Необычная,Странствующая травница
+019,Skulk,Uncommon,Midnight scout,art/rats/019.webp,Тень,Необычная,Ночной разведчик
+020,Scrap,Uncommon,Treasure merchant,art/rats/020.webp,Искра,Необычная,Торговка сокровищами
+021,Bramble,Rare,Royal archer,art/rats/021.webp,Ежевика,Редкая,Королевская лучница
+022,Mosswhisker,Rare,Woodland healer,art/rats/022.webp,Мохоус,Редкая,Лесной целитель
+023,Cheese Baron,Rare,Lord of the cellars,art/rats/023.webp,Сырный барон,Редкая,Хозяин погребов
+024,Reed,Rare,River swordsman,art/rats/024.webp,Тростник,Редкая,Речной мечник
+025,Thorn,Rare,Knight of the Rose,art/rats/025.webp,Колючка,Редкая,Рыцарь Розы
+026,Patch,Rare,Skyship captain,art/rats/026.webp,Лоскут,Редкая,Капитан небесного корабля
+027,Stormtail,Epic,Sky marshal,art/rats/027.webp,Грозохвост,Эпическая,Маршал небес
+028,Nightshade,Epic,Enchantress of moths,art/rats/028.webp,Паслён,Эпическая,Повелительница мотыльков
+029,Deepseer,Epic,Tide sage,art/rats/029.webp,Глубиновидец,Эпическая,Мудрец приливов
+030,Willow,Epic,Guardian of spring,art/rats/030.webp,Ива,Эпическая,Хранительница весны
+031,Ember King,Legendary,Sovereign of the sun,art/rats/031.webp,Пламенный король,Легендарная,Владыка солнца
+032,Lunara,Legendary,Queen of the moon,art/rats/032.webp,Лунара,Легендарная,Владычица луны

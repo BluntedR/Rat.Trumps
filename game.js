@@ -1,30 +1,319 @@
 'use strict';
-const attrs=['Strength','Intelligence','Agility','Defence','Magic','Luck'],rarities=['Common','Uncommon','Rare','Epic','Legendary','Mythical'],colours=['#a0a0a0','#57a878','#568ee8','#ad65e0','#d9ad4d','#a3dce9'];
-// Fixed deterministic deck: broad distributions, weak cards and specialists.
-const names='Crumb,Grub,Soot,Midge,Scuttle,Nibble,Dusty,Pip,Stump,Smudge,Flint,Muck,Button,Snag,Rust,Drip,Gravel,Thimble,Skulk,Scrap,Bramble,Mosswhisker,Cheese Baron,Reed,Thorn,Patch,Fennel,Clove,Marsh,Willow,Cinder,Frost,Ashfang,Silvertail,Nightshade,Oakpaw,Stormtail,Emberclaw,Quickfang,Shade,Ironpaw,Plague Doctor,Rat Knight,Blackthorn,Silverguard,Runekeeper,Grimtail,Moonblade,Sunwarden,Deepseer,Ember King,Lunara,Frost Queen,Goldfang,Voidwalker,Dawnbringer,Storm Queen,Starweaver,Oracle,The Hollow,Solstice,Nyx,Astral King,Worldroot'.split(',');
-let seed=73291;function fixed(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}const data=names.map((name,id)=>{let rarity=id<20?0:id<32?1:id<40?2:id<50?3:id<57?4:5;let stats=attrs.map(()=>Math.min(99,Math.max(1,Math.round(4+fixed()*65+rarity*5- fixed()*15))));if(id%3===0)stats[id%6]=65+Math.floor(fixed()*30);if(id%4===0)stats[(id+2)%6]=1+Math.floor(fixed()*12);return {id,name,rarity,stats}});for(let i=0;i<6;i++)data[58+i].stats[i]=100;
-const effects={BloodMoon:['Blood Moon','Lowest value wins this round.'],Foresight:['Foresight','Reveal the opposing rat before choosing.'],DoubleDown:['Double Down','One extra rat from each deck is at stake.'],Escape:['Escape','After losing, return your active rat to your deck.'],Sabotage:['Sabotage','Force a different STAT.'],Reinforcements:['Reinforcements','Move your active rat to the bottom.'],RoyalChallenge:['Royal Challenge','Choose first next round.']};
-const $=id=>document.getElementById(id);function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let decks,hands,pot,turn,round,phase,selected,used,moon,double,spy,blocked,seen,winner,royal,message,token=0;let audio; let busy=false, glimpse=false, divine=null, history=[], forced=-1; const gods=[ ["Lunaris","Lowest STAT wins.","moon"],["Thanek","Double stakes, if both decks have enough rats.","double"],["Verminus","The heavens choose the STAT.","force"] ]; const art=(kind,id)=>`<img class="portrait" src="art/${kind}/${id}.webp" alt="" onerror="this.remove()">`;
-function sound(win=false){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);o.frequency.setValueAtTime(win?660:220,audio.currentTime);o.frequency.exponentialRampToValueAtTime(win?880:130,audio.currentTime+.12);g.gain.setValueAtTime(.035,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);o.start();o.stop(audio.currentTime+.2)}catch{}}
-function start(){clearTimeout(timer);token++;busy=false;glimpse=false;divine=null;history=[];$("event").hidden=true;document.querySelectorAll(".capture").forEach(e=>e.remove());decks=[[],[]];for(let r=0;r<6;r++){let group=shuffle(data.filter(c=>c.rarity===r));group.forEach((c,i)=>decks[i%2].push(c))} // odd rarity groups are balanced below
-while(decks[0].length>32)decks[1].push(decks[0].pop());while(decks[1].length>32)decks[0].push(decks[1].pop());decks=decks.map(shuffle);let e=shuffle(Object.keys(effects));hands=[e.slice(0,3),e.slice(3,6)];pot=[];turn=0;round=1;begin();document.querySelectorAll('.card,.enc').forEach((el,i)=>{el.classList.add('deal');el.style.animationDelay=`${i*45}ms`})}
-function begin(){escaped=null;phase='choose';selected=-1;used=[false,false];moon=divine?.[2]==='moon';double=divine?.[2]==='double'&&decks.every(d=>d.length>=2);forced=divine?.[2]==='force'?Math.floor(Math.random()*6):-1;spy=[false,false];blocked=-1;seen=null;winner=null;royal=null;message=divine?`${divine[0]}: ${divine[1]}`:'';render()}
-function can(p,k){if(busy||!k||used[p])return false;if(k==='RoyalChallenge')return phase==='result'&&royal===null;if(k==='Escape')return phase==='result'&&winner===1-p;if(k==='Sabotage')return phase==='selected'&&turn!==p&&blocked<0&&forced<0;if(k==='DoubleDown')return phase==='selected'&&!double&&decks.every(d=>d.length>=2);if(k==='Foresight')return forced<0&& (phase==='choose'||phase==='selected'&&p===0&&turn===0)&&turn===p;if(k==='Reinforcements')return (phase==='choose'||phase==='selected'&&turn===0)&&decks[p].length>1;return (phase==='choose'||phase==='selected'&&turn===0)&&!moon}
-async function use(p,k){if(!can(p,k)||!hands[p].includes(k))return;clearTimeout(timer);const t=token;busy=true;hands[p][hands[p].indexOf(k)]=null;used[p]=true;history.unshift(`${p?'Opponent':'You'} casts ${effects[k][0]}.`);if(phase!=='result')message=history[0];render();await showEvent(effects[k][0],effects[k][1],p?'Opponent casts':'You cast',false,k);if(t!==token)return;busy=false;sound();switch(k){case'BloodMoon':moon=true;break;case'Foresight':spy[p]=true;if(p===0){glimpse=true;busy=true;render();await wait(2000);if(t!==token)return;glimpse=false;busy=false;}break;case'DoubleDown':double=true;break;case'Sabotage':blocked=selected;selected=-1;phase='choose';break;case'Reinforcements':decks[p].push(decks[p].shift());spy[1-p]=false;break;case'RoyalChallenge':royal=p;break;case'Escape':break}if(k==='Escape')escaped=p;render()}
-let escaped=null;
-let timer; function schedule(fn,ms){clearTimeout(timer);const t=token;timer=setTimeout(()=>{if(t===token&&!busy)fn()},ms)}
-function flow(){if(busy)return;if(phase==='choose'&&turn===1)schedule(aiChoose,1500);else if(phase==='selected'&&turn===1)schedule(reveal,3000);else if(phase==='result')schedule(settle,3000);}
-
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function showEvent(name,desc,label,heaven,id){const eventToken=token;const el=$('event');el.className=heaven?'heaven':'spell';el.innerHTML=`<div class="eventcard">${art(heaven?'gods':'magic',id)}<small>${label}</small><h2>${name}</h2><p>${desc}</p></div>`;el.hidden=false;await wait(heaven?2200:1100);if(eventToken===token)el.hidden=true;}
-
-function best(p){let c=decks[p][0],pool=data.filter(x=>x!==c);return attrs.map((_,i)=>({i,score:spy[p]?(c.stats[i]===decks[1-p][0].stats[i]?1:(moon?c.stats[i]<decks[1-p][0].stats[i]:c.stats[i]>decks[1-p][0].stats[i])?2:0):pool.filter(x=>moon?c.stats[i]<x.stats[i]:c.stats[i]>x.stats[i]).length})).filter(x=>x.i!==blocked).sort((a,b)=>b.score-a.score)[0].i}
-async function aiChoose(){clearTimeout(timer);const t=token;if(busy||turn!==1||phase!=='choose')return;if(can(1,'Foresight')&&hands[1].includes('Foresight')&&Math.random()<.35)await use(1,'Foresight');else if(hands[1].includes('BloodMoon')&&can(1,'BloodMoon')&&Math.min(...decks[1][0].stats)<12)await use(1,'BloodMoon');else if(hands[1].includes('Reinforcements')&&can(1,'Reinforcements')&&Math.max(...decks[1][0].stats)<55)await use(1,'Reinforcements');if(t===token&&phase==='choose'&&turn===1)await choose(forced>=0?forced:best(1))}
-async function choose(i){if(busy||forced>=0&&i!==forced||(phase!=='choose'&&!(phase==='selected'&&turn===0))||i===blocked)return;selected=i;phase='selected';render()}
-async function confirm(){if(busy||phase!=='selected'||turn!==0)return;const t=token;if(hands[1].includes('Sabotage')&&can(1,'Sabotage')&&Math.random()<.35){await use(1,'Sabotage');return}if(hands[1].includes('DoubleDown')&&can(1,'DoubleDown')&&decks[1][0].stats[selected]>85&&!moon)await use(1,'DoubleDown');if(t===token)await reveal()}
-async function reveal(){clearTimeout(timer);const t=token;if(busy||phase!=='selected')return;seen=decks.map(d=>d[0]);let a=seen[0].stats[selected],b=seen[1].stats[selected];winner=a===b?null:((moon?a<b:a>b)?0:1);phase='result';escaped=null;message=`${attrs[selected]}: ${a} vs ${b}. ${winner===null?'Tie!':winner===0?'You win the round!':'Opponent wins the round!'}`;if(winner===0&&hands[1].includes('Escape')&&can(1,'Escape')&&Math.random()<.65)await use(1,'Escape');else if(winner===0&&hands[1].includes('RoyalChallenge')&&can(1,'RoyalChallenge')&&Math.random()<.4)await use(1,'RoyalChallenge');if(t!==token)return;sound(winner===0);render();$('p1').classList.add('flip')}
-function settle(){clearTimeout(timer);if(busy||phase!=='result')return;phase='moving';let snapshots=[0,1].map(p=>$('p'+p).cloneNode(true));let current=decks.map(d=>d.shift()),extra=double?decks.map(d=>d.shift()):[];let cards=[...current,...extra];if(escaped!==null){decks[escaped].push(current[escaped]);cards=cards.filter(c=>c!==current[escaped])}if(winner===null)pot.push(...cards);else{decks[winner].push(...cards,...pot);pot=[];turn=winner}if(royal!==null)turn=royal;let t=token;let oldScore=$('score').textContent;let oldPiles=[0,1].map(p=>$('d'+p).textContent);render();$('score').textContent=oldScore;oldPiles.forEach((v,p)=>$('d'+p).textContent=v);let target=winner===null?$('score'):$('d'+winner);for(let p=0;p<2;p++){let r=$('p'+p).getBoundingClientRect(),q=(escaped===p?$('d'+p):target).getBoundingClientRect(),el=document.createElement('div');el.className='capture';el.append(snapshots[p]);Object.assign(el.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.append(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=`translate(${q.left+q.width/2-r.left-r.width/2}px,${q.top-r.top-r.height/2}px) scale(.15)`;el.style.opacity='0'}));setTimeout(()=>el.remove(),700)}setTimeout(async()=>{if(t!==token)return;render();if(decks.some(d=>!d.length)){if(decks[0].length||decks[1].length){let w=decks[0].length?0:1;decks[w].push(...pot);pot=[];message=w===0?'You win the match!':'Opponent wins the match!'}else message='Match drawn.';phase='end';render()}else{divine=null;if(round%5===0){divine=gods[Math.floor(Math.random()*gods.length)];await showEvent(divine[0],divine[1],'The Rat Gods have spoken',true,divine[0]);if(t!==token)return;}round++;begin()}},720)}
-function render(){ $('score').textContent=`Round ${round} · You ${decks[0].length} : ${decks[1].length} Opponent · Pot ${pot.length}`;$('status').textContent=(message?message+' ':'')+(phase==='choose'?(turn===0?'Choose a STAT.':'Opponent chooses.'):phase==='selected'?`${attrs[selected]} selected. Highest or lowest wins as shown.`:'')+(moon?' • LOWEST STAT WINS':' • HIGHEST STAT WINS')+(double?' • Double stakes':'');for(let p=0;p<2;p++){let el=$('p'+p),c=seen?.[p]||decks[p][0],show=p===0||glimpse||['result','moving','end'].includes(phase);el.className='card'+(!show?' back':'');el.style.setProperty('--rarity',show&&c?colours[c.rarity]:'#71839b');el.innerHTML=show&&c?`<h3>${c.name}</h3><div class="rarity">${rarities[c.rarity]} · ${String(c.id+1).padStart(3,'0')}</div><div class="art">🐀${art('rats',String(c.id+1).padStart(3,'0'))}</div>${attrs.map((a,i)=>`<button class="stat ${selected===i?'selected':''} ${selected===i&&phase==='result'?(winner===p?'won':winner===null?'':'lost'):''}" data-i="${i}" ${!busy&&p===0&&turn===0&&['choose','selected'].includes(phase)&&i!==blocked&&(forced<0||i===forced)?'':'disabled'}>${a}<b>${c.stats[i]}</b></button>`).join('')}`:'<div class="crest">♜</div><strong>RAT TRUMPS</strong>';el.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>choose(+b.dataset.i));$('h'+p).innerHTML=hands[p].map((k,i)=>`<button class="enc ${k?'':'spent'}" data-slot="${i}" ${p===0&&can(p,k)?'':'disabled'} title="${p===0&&k?effects[k][1]:''}">${p===0&&k?`<span>✦</span>${art('magic',k)}<strong>${effects[k][0]}</strong>`:k?'✦':'Used'}</button>`).join('');$('h'+p).querySelectorAll('button').forEach(b=>b.onclick=()=>use(p,hands[p][+b.dataset.slot]));$('d'+p).textContent=`▤ ${decks[p].length} rats remaining`}$('log').textContent=history.slice(0,3).join(' • ');$('controls').innerHTML=busy?'':phase==='selected'&&turn===0?'<button id="action">Play STAT</button>':phase==='end'?'<button id="action">Play again</button>':'';if($('action'))$('action').onclick=phase==='end'?start:confirm;flow()}
-if(typeof document!=='undefined'){$('rules').innerHTML='<p>Every five completed rounds, a god intervenes in the next round.</p>'+Object.values(effects).map(e=>`<p><b>${e[0]}</b>: ${e[1]}</p>`).join('');$('restart').onclick=start;start()}
-if(typeof module!=='undefined')module.exports={data,shuffle};
+const $=id=>document.getElementById(id);
+const {stats,spells}=Rules;
+const trim={Common:'#bdc6d1',Uncommon:'#6cdda5',Rare:'#73afff',Epic:'#ce99fa',Legendary:'#ffcf62'};
+const icons=[
+ 'M4 20l5-5m-4-4 8 8M8 14 18 4l3-1-1 4-10 10M4 18l2 2',
+ 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+ 'M3 21 17 7M7 17Q4 6 21 3q0 12-9 13l-2-1-3 2M14 10h5',
+ 'M12 2 3 6v6q1 6 9 10 8-4 9-10V6L12 2Zm0 4v12',
+ 'm3 21 12-12 2 2L5 23zM6 3v6M3 6h6M18 2v4m-2-2h4M18 15v6m-3-3h6',
+ 'M12 12C-1 12 1 1 8 4 7-2 17 1 12 12c0-12 12-11 9-4 5 0 2 8-9 4 12 0 11 12 4 9 0 4-7 2-4-9C12 24 0 21 4 16c-6-1-2-8 8-4Zm0 0L2 22'
+];
+const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+let s,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=false,audio;
+const panel=$('modal'),scene=$('scene'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function installArt(){
+  const files=['backs/Rat','backs/Magic','heavens/CloudLeft','heavens/CloudRight','heavens/Sky',
+    ...Rules.gods.map(g=>'gods/'+g), ...Object.keys(spells).map(k=>'magic/'+k)];
+  for(const path of files){
+    const img=new Image();img.src='art/'+path+'.webp';
+  }
+}
+function back(kind){
+  return '<img class="custom" alt="" src="art/backs/'+kind+'.webp">';
+}
+// One clock deals with every timed choice. Pausing never consumes a response window.
+let previous=performance.now();
+function frame(now){
+  const step=Math.min(100,Math.max(0,now-previous));previous=now;
+  if(task&&!panel.open&&!document.hidden){
+    remaining-=step;
+    $('progress').style.transform='scaleX('+Math.max(0,remaining/duration)+')';
+    if(remaining<=0){const fire=task;task=null;fire()}
+  }
+  requestAnimationFrame(frame);
+}
+function stop(){task=null;$('timer').hidden=true}
+function arm(ms,callback){
+  remaining=duration=ms;task=callback;
+  $('progress').style.transform='scaleX(1)';$('timer').hidden=false;
+}
+const pauseAnimations=()=>{for(const a of document.getAnimations())if(a.playState==='running')a.pause()};
+const resumeAnimations=()=>{if(!document.hidden&&!panel.open)for(const a of document.getAnimations())if(a.playState==='paused')a.play()};
+document.addEventListener('visibilitychange',()=>document.hidden?pauseAnimations():resumeAnimations());
+function move(el,frames,ms,delay=0,keep=false){
+  const anim=el.animate(reduce?[{opacity:1},{opacity:1}]:frames,{duration:ms,delay,easing:'ease-in-out',fill:keep?'both':'backwards'});
+  if(panel.open||document.hidden)anim.pause();
+  return anim.finished.catch(()=>{});
+}
+function unlock(){
+  if(muted)return;
+  try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
+}
+document.addEventListener('pointerdown',unlock);
+document.addEventListener('keydown',unlock);
+function tone(hz,end,seconds=.26,delay=0){
+  if(!audio||muted)return;
+  const start=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
+  osc.connect(gain);gain.connect(audio.destination);osc.type='sine';
+  osc.frequency.setValueAtTime(hz,start);osc.frequency.exponentialRampToValueAtTime(end,start+seconds);
+  gain.gain.setValueAtTime(.001,start);gain.gain.exponentialRampToValueAtTime(.058,start+.02);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+seconds);
+  osc.start(start);osc.stop(start+seconds+.04);
+}
+function soundIcon(){
+  $('sound').innerHTML=svg('M3 9h4l5-5v16l-5-5H3z '+(muted?'M16 9l6 6M16 15l6-6':'M16 8q4 4 0 8M19 5q7 7 0 14'));
+  $('sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound');
+}
+$('sound').onclick=()=>{muted=!muted;soundIcon();unlock();tone(410,520)};
+function rat(p){
+  const el=$('rat'+p), card=s.decks[p][0],result=s.phase==='result';
+  if(s.fin||!card||p===1&&!result&&!glimpse){
+    el.className='rat back';el.style.removeProperty('--trim');el.innerHTML=back('Rat');return;
+  }
+  el.className='rat'+(card.rarity==='Legendary'?' legend':'');
+  el.style.setProperty('--trim',trim[card.rarity]);
+  el.innerHTML=`<div class="face"><div class="who">
+   <div><div class="name">${card.name}</div><div class="role">${card.role}</div></div>
+   <div class="rank">${card.rarity}<span>№ ${card.id}</span></div></div>
+   <div class="art"><img src="${card.file}" alt="${card.name}"></div>
+   <div class="stats">${stats.map((label,i)=>{
+     const pick=s.selected===i;
+     const state=pick?'chosen '+(result&&s.winner!==null?(s.winner===p?'win':'lose'):s.forced>=0?'forced':''):(s.forced>=0||i===s.blocked?'dim':'');
+     const button=!locked&&!p&&s.phase==='choose'&&i!==s.blocked;
+     const n=card.stats[i];
+     return `<button data-stat="${i}" aria-pressed="${pick}" class="stat ${state}" ${button?'':'disabled'}>${svg(icons[i])}${label}<b>${result&&pick&&n===69?'<small>69 + 15 → </small>84':n}</b></button>`;
+   }).join('')}</div></div>`;
+}
+function hand(p){
+  $('hand'+p).innerHTML=s.hands[p].map((k,i)=>{
+    const avail=!p&&!locked&&Rules.can(s,p,k);
+    if(!k)return '<button disabled class="spell spent">Spent</button>';
+    if(p)return '<button disabled aria-label="Hidden spell" class="spell back">'+back('Magic')+'</button>';
+    const [name,effect]=spells[k];
+    return `<button class="spell" data-spell="${k}" ${avail?'':'disabled'}><span class="inside">
+      <strong>${name}</strong><img alt="" src="art/magic/${k}.webp"><span class="desc">${effect}</span>
+    </span></button>`;
+  }).join('');
+}
+function outcome(){
+  const [a,b]=s.outcome.values;
+  return stats[s.selected]+' '+a+' – '+b+' · '+(s.winner===null?'Draw':s.winner===0?'You win':'Opponent wins');
+}
+function lead(p){return p?'Opponent chooses':'You choose'}
+function render(){
+  $('round').textContent='Round '+s.round;
+  $('pot').textContent='Pot '+s.pot.length;
+  for(let p=0;p<2;p++){
+    $('deck'+p).textContent=s.decks[p].length+' '+(s.decks[p].length===1?'rat':'rats');
+    rat(p);hand(p);
+  }
+  $('play').hidden=locked||!['choose','end'].includes(s.phase);
+  $('play').textContent=s.fin?'Play again':'Play STAT';
+  $('play').disabled=locked||(!s.fin&&s.selected<0);
+  $('last').textContent=s.last;
+  const order=s.low?'Lowest STAT wins':'Highest STAT wins';
+  $('law').textContent=s.fin?'Match complete':(s.god?s.god+(s.forced>=0?' · '+stats[s.forced]:'')+' · ':'')+order+(s.double?' · Double stakes':'');
+  let headline='',info='';
+  if(s.fin){
+    headline=['You win the match!','Opponent wins the match'][s.finalWinner]||'Match drawn';
+    info=s.finalWinner===-1?'Both decks ran out on a draw.':'All 32 rats captured.';
+  }else if(glimpse){
+    headline='Foresight';info='Remember their STATS.';
+  }else if(s.phase==='result'){
+    headline=outcome();
+    const cost=s.double?2:1;
+    const over=s.decks.some((d,p)=>d.length===cost&&s.winner!==p&&s.escape!==p);
+    info=(s.winner===null?'Cards go to the pot':s.escape>=0?'Escape protects '+(s.escape?'their':'your')+' rat':s.winner?'Opponent collects':'You collect')+
+      (over?'': ' · '+lead(Rules.next(s))+' next');
+  }else if(s.forced>=0){
+    headline=Rules.decree(s);info='Automatic comparison';
+  }else if(s.phase==='reaction'){
+    headline=(s.turn?'Opponent chose ':'You chose ')+stats[s.selected];
+    info='The cards will turn automatically.';
+  }else{
+    headline=s.turn?'Opponent is choosing…':s.selected<0?'Choose a STAT':stats[s.selected]+' selected';
+    info=s.blocked>=0?'Sabotage · '+stats[s.blocked]+' is blocked':s.override!==null?'Royal Challenge · '+lead(s.turn):s.turn?'Cast Rat Magic before the choice.':s.selected<0?'Select a row on your rat card.':'Change your choice or play it.';
+  }
+  $('status').textContent=headline;
+  $('note').textContent=[s.god&&s.forced<0&&s.god==='Thanek'&&!s.double?'Normal stakes · Short deck':'',info,...s.casts].filter(Boolean).join(' · ');
+}
+function lock(){
+  stop();locked=true;$('restart').disabled=true;$('play').hidden=true;
+  document.querySelectorAll('.board button,#play').forEach(b=>b.disabled=true);
+}
+async function heavens(){
+  lock();
+  scene.className='heaven';
+  scene.innerHTML=`<img class="sky" src="art/heavens/Sky.webp" alt=""><div class="light"></div>
+   <img class="god" alt="" src="art/gods/${s.god}.webp">
+   <img class="cloud leftCloud" src="art/heavens/CloudLeft.webp" alt="">
+   <img class="cloud rightCloud" src="art/heavens/CloudRight.webp" alt="">
+   <div class="decree"><div class="kicker">Divine Intervention</div><h2>${s.god}</h2><p>${Rules.decree(s)}</p></div>`;
+  const part=k=>scene.querySelector('.'+k);
+  await Promise.all([...scene.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+  scene.hidden=false;
+  tone(98,196,2.4);tone(293,440,2.2,.4);
+  const clouds=side=>move(part(side<0?'leftCloud':'rightCloud'),[
+    {transform:'translateX('+(-side*40)+'%)'},{transform:'translateX('+(side*33)+'%)'}],3000,0,true);
+  await Promise.all([clouds(-1),clouds(1),
+    move(scene,[{opacity:0},{opacity:1}],1500),
+    move(part('light'),[{opacity:0},{opacity:.95}],1500,0,true),
+    move(part('god'),[{transform:'translateY(-110%)',opacity:0},{transform:'none',opacity:1}],1500,1500,true),
+    move(part('decree'),[{opacity:0},{opacity:1}],400,2600,true)]);
+  // Five whole seconds for reading after the arrival.
+  await move(part('god'),[{transform:'none'},{transform:'translateY(-1.6%)'},{transform:'none'}],5000);
+  await Promise.all([move(scene,[{opacity:1},{opacity:0}],1000),move(part('god'),[{transform:'none'},{transform:'translateY(-35%)'}],1000)]);
+  scene.hidden=true;scene.innerHTML='';
+}
+async function spell(p,k){
+  lock();
+  const slot=$('hand'+p).children[s.hands[p].indexOf(k)];
+  const r=slot.getBoundingClientRect();
+  const [name,effect]=spells[k];
+  tone(300,770,.45);tone(740,970,.47,.25);
+  await move(slot,[{filter:'brightness(1)'},{filter:'brightness(1.9)'}],180);
+  scene.className='magic';scene.hidden=false;
+  scene.innerHTML=`<div class="relic"><div class="kicker">${p?'Opponent casts':'You cast'}</div>
+    <img alt="" src="art/magic/${k}.webp"><h2>${name}</h2><p>${effect}</p></div>`;
+  const relic=scene.firstElementChild;
+  await move(relic,[{transform:`translate(${r.x+r.width/2-innerWidth/2}px,${r.y+r.height/2-innerHeight/2}px) scale(.3) rotateY(90deg)`},
+    {transform:'none',offset:.22},{opacity:1,offset:.87},{transform:'scale(1.06)',opacity:0}],1950);
+  scene.hidden=true;scene.innerHTML='';
+  Rules.cast(s,p,k);render();
+  if(k==='Foresight'){
+    glimpse=p===0;render();
+    $('status').textContent=p?'Opponent is studying your rat':'Foresight';
+    $('note').textContent=p?'Their choice follows in two seconds.':'Remember their STATS.';
+    await move($('rat'+(1-p)),[{filter:'brightness(1.2)'},{filter:'brightness(1)'}],2000);
+    glimpse=false;render();
+  }
+  if(k==='Reinforcements')await draw([p]);
+}
+function draw(players){
+  return Promise.all(players.map(p=>move($('rat'+p),[{transform:'translateY(-13%) scale(.91)',opacity:0},{transform:'none',opacity:1}],320)));
+}
+function resume(){
+  locked=false;$('restart').disabled=false;render();
+  switch(s.phase){
+    case 'thinking':arm(1500,opponent);break;
+    case 'forced':arm(3000,forceChoice);break;
+    case 'reaction':arm(3000,reveal);break;
+    case 'result':arm(3000,collect);break;
+    default:stop();
+  }
+}
+async function autoSpell(){
+  const k=Rules.aiSpell(s);
+  if(k)await spell(1,k);
+}
+async function opponent(){
+  lock();await autoSpell();
+  s.selected=Rules.best(s);s.phase='reaction';render();
+  await autoSpell();resume();
+}
+async function forceChoice(){
+  lock();await autoSpell();
+  s.phase='reaction';
+  await reveal();
+}
+async function confirmStat(){
+  if(locked||s.phase!=='choose'||s.selected<0)return;
+  lock();s.phase='reaction';
+  await autoSpell();
+  if(s.phase==='choose'){resume();return}
+  await reveal();
+}
+async function reveal(){
+  lock();
+  await move($('rat1'),[{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],195);
+  Rules.resolve(s);render();
+  await move($('rat1'),[{transform:'rotateY(-90deg)'},{transform:'rotateY(0)'}],195);
+  if(s.outcome.base.includes(69)){
+    const who=s.outcome.base.map((n,p)=>n===69?(p?'Opponent':'You'):'').filter(Boolean).join(' & ');
+    scene.hidden=false;scene.className='bonus';
+    scene.innerHTML='<div class="noice">NOICE!<div>'+who+' · 69 + 15 → 84</div></div>';
+    tone(392,495,.3);tone(587,784,.33,.15);tone(880,1046,.48,.3);
+    await move(scene.firstElementChild,[{transform:'scale(.3)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.2},{transform:'none',offset:.35},{opacity:1,offset:.84},{opacity:0}],1550);
+    scene.hidden=true;scene.innerHTML='';
+  }
+  tone(435,s.winner===0?810:s.winner===null?435:215,.38);
+  await autoSpell();resume();
+}
+async function collect(){
+  lock();
+  const record=outcome()+' · '+(s.low?'Lowest':'Highest')+' wins'+(s.royal>=0?' · Royal Challenge':'')+(s.escape>=0?' · Escape':'');
+  const flights=[];
+  for(const p of [0,1]){
+    const card=$('rat'+p);
+    const target=s.escape===p?$('deck'+p):s.winner===null?$('pot'):$('deck'+s.winner);
+    const a=card.getBoundingClientRect(),b=target.getBoundingClientRect();
+    const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2;
+    card.style.zIndex=3+p;
+    flights.push(move(card,[{transform:'none'},{transform:'translateY(-4%) scale(1.02)',offset:.18},
+      {transform:`translate(${x}px,${y}px) scale(.065) rotate(${p?9:-9}deg)`,opacity:.25}],670,p*110,true));
+  }
+  tone(205,105,.26);
+  await Promise.all(flights);
+  for(const p of [0,1]){
+    const el=$('rat'+p);el.style.zIndex='';
+    for(const a of el.getAnimations())if(!a.effect.pseudoElement)a.cancel();
+    el.style.visibility='hidden';
+  }
+  Rules.collect(s);s.last=record;
+  render();
+  if(s.fin){
+    $('rat0').style.visibility=$('rat1').style.visibility='';
+    for(const p of [0,1]){
+      const el=$('rat'+p);el.className='rat back';el.style.removeProperty('--trim');el.innerHTML=back('Rat');
+      el.style.opacity=s.finalWinner===p?'1':'.45';
+    }
+    resume();
+    tone(440,s.finalWinner===0?880:165,.8);return;
+  }
+  if(s.god)await heavens();
+  for(const p of [0,1])$('rat'+p).style.visibility='';
+  await draw([0,1]);resume();
+}
+async function start(){
+  lock();s=Rules.game();glimpse=false;
+  for(const p of [0,1])$('rat'+p).removeAttribute('style');
+  render();
+  const cards=[...document.querySelectorAll('.rat,.spell')];
+  await Promise.all(cards.map((el,i)=>move(el,[{transform:'translateY(-14%) rotate(-4deg) scale(.88)',opacity:0},{transform:'none',opacity:1}],360,i*60)));
+  resume();
+}
+$('rat0').onclick=e=>{
+  const b=e.target.closest('button');
+  if(locked||!b||b.disabled||s.phase!=='choose')return;
+  s.selected=Number(b.dataset.stat);tone(345,395,.09);render();
+  $('rat0').querySelector('[data-stat="'+s.selected+'"]').focus({preventScroll:true});
+};
+$('hand0').onclick=async e=>{
+  const k=e.target.closest('button')?.dataset.spell;
+  if(locked||!Rules.can(s,0,k))return;
+  await spell(0,k);resume();
+};
+$('play').onclick=()=>{if(!locked)s.fin?start():confirmStat()};
+function showModal(html){
+  $('inside').innerHTML=html;panel.showModal();pauseAnimations();
+}
+panel.onclose=resumeAnimations;
+$('close').onclick=()=>panel.close();
+$('restart').onclick=()=>{
+  if(locked)return;
+  showModal('<h2>Start a new match?</h2><p>The current deal will be lost.</p><button id="yes" class="primary">Deal again</button>');
+  $('yes').onclick=()=>{panel.close();start()};
+};
+$('help').onclick=()=>showModal(`<h2>How to play</h2>
+  <p>Win all 32 rats. You start with 16 each. Pick one of your top rat’s six STATS and press <strong>Play STAT</strong>. You can change your choice until then.</p>
+  <p>The highest value wins unless the round says lowest. The winner takes the stake and the pot, then chooses next. A draw puts both stakes into the pot and keeps the same leader. If one deck runs out on a draw, the other takes the pot. If both run out, the match is drawn.</p>
+  <h3>Rat Magic</h3><p>Three spells each, one use per card and at most one spell each per round. Tap a lit spell to cast it immediately. The bar shows time left to react.</p>
+  <ul>${Object.values(spells).map(([name,effect,when])=>`<li><strong>${name}</strong> · ${effect} ${when}.</li>`).join('')}</ul>
+  <p>Escape only protects the active rat. Extra stakes can still be lost. Royal Challenge overrides the lead for the next round.</p>
+  <h3>Divine Intervention</h3>
+  <p>After every five rounds a Rat God intervenes for one round. Lunaris favours the lowest STAT. Thanek doubles the stakes if possible. Verminus chooses the STAT automatically, overriding the leader. Sabotage and Foresight cannot change a divine choice.</p>
+  <p><a href="Gallery.html" target="_blank" rel="noopener">View all 32 rats ↗</a></p>
+  <p>Rat Trumps Plus · Solo v0.6</p>`);
+requestAnimationFrame(frame);soundIcon();installArt();start();

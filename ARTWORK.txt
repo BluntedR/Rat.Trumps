@@ -1,0 +1,77 @@
+Artwork paths (WebP, no text or borders). Missing images use placeholders.
+Rat portraits: portrait crop; magic and gods: portrait or square crop.
+
+art/rats/001.webp — Crumb
+art/rats/002.webp — Grub
+art/rats/003.webp — Soot
+art/rats/004.webp — Midge
+art/rats/005.webp — Scuttle
+art/rats/006.webp — Nibble
+art/rats/007.webp — Dusty
+art/rats/008.webp — Pip
+art/rats/009.webp — Stump
+art/rats/010.webp — Smudge
+art/rats/011.webp — Flint
+art/rats/012.webp — Muck
+art/rats/013.webp — Button
+art/rats/014.webp — Snag
+art/rats/015.webp — Rust
+art/rats/016.webp — Drip
+art/rats/017.webp — Gravel
+art/rats/018.webp — Thimble
+art/rats/019.webp — Skulk
+art/rats/020.webp — Scrap
+art/rats/021.webp — Bramble
+art/rats/022.webp — Mosswhisker
+art/rats/023.webp — Cheese Baron
+art/rats/024.webp — Reed
+art/rats/025.webp — Thorn
+art/rats/026.webp — Patch
+art/rats/027.webp — Fennel
+art/rats/028.webp — Clove
+art/rats/029.webp — Marsh
+art/rats/030.webp — Willow
+art/rats/031.webp — Cinder
+art/rats/032.webp — Frost
+art/rats/033.webp — Ashfang
+art/rats/034.webp — Silvertail
+art/rats/035.webp — Nightshade
+art/rats/036.webp — Oakpaw
+art/rats/037.webp — Stormtail
+art/rats/038.webp — Emberclaw
+art/rats/039.webp — Quickfang
+art/rats/040.webp — Shade
+art/rats/041.webp — Ironpaw
+art/rats/042.webp — Plague Doctor
+art/rats/043.webp — Rat Knight
+art/rats/044.webp — Blackthorn
+art/rats/045.webp — Silverguard
+art/rats/046.webp — Runekeeper
+art/rats/047.webp — Grimtail
+art/rats/048.webp — Moonblade
+art/rats/049.webp — Sunwarden
+art/rats/050.webp — Deepseer
+art/rats/051.webp — Ember King
+art/rats/052.webp — Lunara
+art/rats/053.webp — Frost Queen
+art/rats/054.webp — Goldfang
+art/rats/055.webp — Voidwalker
+art/rats/056.webp — Dawnbringer
+art/rats/057.webp — Storm Queen
+art/rats/058.webp — Starweaver
+art/rats/059.webp — Oracle
+art/rats/060.webp — The Hollow
+art/rats/061.webp — Solstice
+art/rats/062.webp — Nyx
+art/rats/063.webp — Astral King
+art/rats/064.webp — Worldroot
+art/magic/BloodMoon.webp
+art/magic/Foresight.webp
+art/magic/DoubleDown.webp
+art/magic/Escape.webp
+art/magic/Sabotage.webp
+art/magic/Reinforcements.webp
+art/magic/RoyalChallenge.webp
+art/gods/Lunaris.webp
+art/gods/Thanek.webp
+art/gods/Verminus.webp

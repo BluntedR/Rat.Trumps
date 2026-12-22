@@ -1,4 +1,4 @@
-/* The musical note opens volume settings, separately from the speaker toggle. */
+/* Sliders control levels. The speaker still mutes all audio. */
 .audio-button{font-weight:700;color:var(--gold);min-width:34px}
 #gameAudio{padding:.49em .65em}
 .online-settings{display:flex;gap:8px}
@@ -11,3 +11,66 @@
 #modal.gallery-view #inside{height:100%;width:100%}
 #galleryFrame{display:block;border:0;width:100%;height:100%;background:#121720}
 .end-actions .audio-button{min-width:0;flex:0 0 auto}
+/* The title shows the current track. One click skips to the next. */
+.track-skip,.online-header .track-skip{
+ display:inline-flex;align-items:center;justify-content:space-between;gap:10px;
+ border:1px solid #d0ae7085;border-radius:9px;color:#f5d89d;
+ background:linear-gradient(120deg,#2a2b36,#132037);font:600 14px/1.25 system-ui,sans-serif;
+ min-width:0;padding:9px 13px;min-height:42px;letter-spacing:0;text-align:left
+}
+.track-skip svg{flex:none;width:17px;height:17px;color:#edc477}
+.track-skip svg:last-child{width:15px;height:15px}
+.track-skip span{flex:1}
+.track-skip:focus-visible,.track-skip:hover{border-color:#efcd8d;background:#29364e}
+.track-skip:active{filter:brightness(1.18)}
+.landing-settings{max-width:100%;align-items:stretch}
+#landingTrack{min-width:min(238px,42vw)}
+#launcher{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.audio-button{display:inline-grid;place-items:center}
+#gameScreen header{grid-template-columns:auto auto 1fr auto;column-gap:clamp(10px,1.6vw,32px)}
+#gameTrack{font-size:clamp(12px,.9vw,16px);min-height:36px;gap:8px;padding:7px 10px;max-width:23vw}
+#gameScreen nav{gap:clamp(5px,.7vw,16px)}
+#gameScreen .tally{white-space:nowrap}
+@media(min-width:841px) and (max-width:1190px){
+ #gameScreen header{padding:0 1.25vw;column-gap:9px}
+ #gameScreen header h1{font-size:20px}
+ #gameScreen .crown{display:none}
+ #gameScreen nav button{font-size:12px;padding:7px}
+ #gameScreen .tally{font-size:10px;letter-spacing:.03em;gap:6px}
+ #gameTrack{max-width:175px;gap:5px;padding:5px 7px}
+}
+@media(max-width:930px){
+ #gameScreen header{height:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 3%;gap:6px 8px;justify-items:center}
+ #gameScreen header h1{justify-self:start;font-size:clamp(16px,4.6vw,23px)}
+ #gameTrack{justify-self:end;max-width:100%;font-size:12px;gap:5px;padding:6px 8px}
+ #gameScreen nav{grid-column:1/-1;grid-row:2;justify-self:center;flex-wrap:wrap}
+ #gameScreen .tally{grid-column:1/-1;grid-row:3}
+}
+@media(max-width:560px){
+ .landing-settings{width:100%;gap:6px}
+ #landingTrack{min-width:0;flex:1;gap:6px;font-size:12px;padding:7px}
+ .landing-settings .landing-setting:not(.track-skip){min-width:38px;padding:7px}
+ .online-header{flex-wrap:wrap;gap:8px}
+ .online-settings{flex:1;min-width:0;gap:5px;justify-content:flex-end}
+ .online-header button,.online-header .track-skip{min-width:0;padding:7px;font-size:12px;gap:5px}
+ .online-header #onlineAudio,.online-header #onlineLanguage{flex:none}
+ .track-skip svg:first-child{display:none}
+ #gameScreen nav{gap:4px}
+}
+@media(max-width:370px){
+ #gameTrack,#landingTrack,.online-header .track-skip{font-size:11px}
+ #gameScreen nav button{padding:6px 5px}
+}
+/* Leave enough space for the longer Russian titles on a small screen. */
+@media(max-width:370px){
+ .online-header .online-settings{flex:1 0 100%}
+ .online-header #onlineTrack{flex:1}
+ .track-skip span{overflow-wrap:anywhere}
+}
+@media(min-width:761px) and (max-height:850px){
+ .landing{padding-block:18px}
+ .landing-content{padding-block:18px}
+ .landing-actions{gap:10px}
+ .landing-actions button,.landing-actions a{min-height:51px;padding-block:10px}
+ .landing-title{margin-bottom:24px}
+}

@@ -17,13 +17,15 @@ try:
   page.on('request',lambda r:mp3.append(r.url) if '.mp3' in r.url else None)
   page.goto(url);assert not mp3
   page.locator('#landingAudio').click()
-  page.wait_for_function("Music.stage==='menu' && performance.getEntriesByType('resource').some(x=>x.name.includes('Moonlit-Hall.mp3'))")
+  page.wait_for_function("Music.stage==='menu' && performance.getEntriesByType('resource').some(x=>x.name.includes('Enchanted-Kingdom.mp3'))")
   page.locator('#musicVolume').fill('0')
   assert page.evaluate('Music.volume')==0
   page.locator('#effectVolume').fill('35')
   assert page.evaluate('Music.effects')==.35
   page.locator('#musicVolume').fill('42')
   page.locator('#close').click()
+  page.locator('#landingTrack').click()
+  assert page.evaluate('Music.index')==1
   page.locator('#landingGallery').click()
   frame=page.frame_locator('#galleryFrame')
   frame.locator('#backMenu').wait_for()
@@ -39,7 +41,13 @@ try:
   assert page.evaluate('Music.effects')==.35
   page.locator('#landingPlay').click()
   page.wait_for_function("Music.stage==='battle' && s && !locked",timeout=20000)
-  page.wait_for_function("performance.getEntriesByType('resource').some(x=>x.name.includes('The-Rat-Court.mp3'))")
+  page.wait_for_function("performance.getEntriesByType('resource').some(x=>x.name.includes('The-Rat-Tavern.mp3'))")
+  page.locator('#gameTrack').click()
+  assert page.evaluate('Music.index')==2
+  page.locator('#sound').click()
+  assert page.evaluate('Music.muted')
+  page.locator('#sound').click()
+  assert not page.evaluate('Music.muted')
   page.evaluate('Music.cue()')
   assert page.evaluate('Music.cueActive')
   page.evaluate('Music.endCue()')

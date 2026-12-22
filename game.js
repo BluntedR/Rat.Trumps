@@ -67,6 +67,20 @@ function tone(hz,end,seconds=.26,delay=0){
 }
 const L=Language,t=L.t,attr=L.stat,sp=L.spell,who=p=>t(p?'opponent':'you'),lead=p=>t(p?'opponentChooses':'youChoose');
 const signed=n=>n>0?'+'+n:String(n);
+const audioSliders=svg('M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M6 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0');
+const trackButtons=['landingTrack','gameTrack','onlineTrack'];
+function paintTracks(){
+  const name=t('track'+Music.index);
+  for(const id of trackButtons){
+    const b=$(id);
+    b.innerHTML=svg('M9 17V5l11-2v12M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M20 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M9 9l11-2')+
+      '<span>'+name+'</span>'+svg('M5 5l10 7-10 7zM19 5v14');
+    b.title=t('nextTrack')+' · '+t('track'+((Music.index+1)%3));
+    b.setAttribute('aria-label',name+'. '+b.title);
+  }
+}
+function switchTrack(){Music.next();paintTracks()}
+for(const id of trackButtons)$(id).onclick=switchTrack;
 function soundIcon(){
   const icon=svg('M3 9h4l5-5v16l-5-5H3z '+(muted?'M16 9l6 6M16 15l6-6':'M16 8q4 4 0 8M19 5q7 7 0 14'));
   for(const id of ['sound','landingSound']){
@@ -115,7 +129,8 @@ function staticLabels(){
     $('rat'+p).setAttribute('aria-label',t(p?'theirRat':'yourRat'));
   }
   soundIcon();
-  for(const id of ['landingAudio','gameAudio','onlineAudio']){$(id).title=t('audioSettings');$(id).setAttribute('aria-label',t('audioSettings'))}
+  paintTracks();
+  for(const id of ['landingAudio','gameAudio','onlineAudio']){$(id).innerHTML=audioSliders;$(id).title=t('audioSettings');$(id).setAttribute('aria-label',t('audioSettings'))}
 }
 // Use the very same face for a played rat and a stolen rat.
 // A preview never highlights an Attribute or lets the player select it.
@@ -428,7 +443,7 @@ async function ending(portraits){
     <div class="end-panel"><div class="kicker">${t('finished')}</div><h2>${t(w===0?'matchWin':w===1?'matchLoss':'matchDraw')}</h2>
     <div class="end-portrait"><img src="${card.file}" alt="${L.card(card,'name')}"></div><p>${t(w<0?'bothEmpty':'allCaptured')}</p>
     <div class="end-counts"><div>${who(0)}<b>${s.decks[0].length}</b></div><div>${who(1)}<b>${s.decks[1].length}</b></div>${s.pot.length?'<div>'+t('pot')+'<b>'+s.pot.length+'</b></div>':''}</div>
-    <div class="end-actions"><button id="endAgain" class="end-again">${t('again')}</button><button id="endMenu" class="end-menu">${t('mainMenu')}</button><button id="endAudio" class="end-menu audio-button" aria-label="${t('audioSettings')}" title="${t('audioSettings')}">♫</button></div></div>`;
+    <div class="end-actions"><button id="endAgain" class="end-again">${t('again')}</button><button id="endMenu" class="end-menu">${t('mainMenu')}</button><button id="endAudio" class="end-menu audio-button" aria-label="${t('audioSettings')}" title="${t('audioSettings')}">${audioSliders}</button></div></div>`;
   scene.querySelector('#endAudio').onclick=showAudio;
   const panel=scene.querySelector('.end-panel');
   if(w===0){[392,494,587,784,880].forEach((n,i)=>tone(n,n*1.04,.55,i*.16))}

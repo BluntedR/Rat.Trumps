@@ -4,6 +4,11 @@ const Language=(()=>{
   let ru=false;
   try{ru=localStorage.getItem('rat-trumps-language')==='ru'}catch{}
   const words={
+    backLauncher:['← Back to Game Launcher','← К выбору игр'],
+    nextTrack:['Next track','Следующая композиция'],
+    track0:['Enchanted Kingdom','Зачарованное королевство'],
+    track1:['The Rat Tavern','Крысиная таверна'],
+    track2:['Rise of the Rat Gods','Восстание крысиных богов'],
     playSolo:['Play Solo','Одиночная игра'],cardGallery:['Card Gallery','Галерея карт'],mainMenu:['Main menu','Главное меню'],menu:['Menu','Меню'],back:['Back','Назад'],leaveQuestion:['Return to the main menu?','Вернуться в главное меню?'],leaveMatch:['Leave match','Выйти из игры'],
     ratMagic:['Rat Magic','Крысиная магия'],you:['You','Вы'],opponent:['Opponent','Соперник'],
     rules:['Rules','Правила'],newMatch:['New match','Новая игра'],resume:['Resume','Продолжить'],
@@ -60,7 +65,7 @@ const Language=(()=>{
     rulesCharge:['After all three spells are spent, the bottom slot becomes a potion. Each of the next three completed rounds fills one segment. Once full, a new random spell is revealed to its owner. Casting it drains the potion and starts this cycle again. The top two slots stay spent.','Когда все три заклинания потрачены, нижняя ячейка превращается в зелье. Каждый из следующих трёх завершённых раундов заполняет один сегмент. После заполнения владельцу открывается новое случайное заклинание. Применение опустошает зелье и запускает цикл заново. Две верхние ячейки остаются пустыми.'],
     rulesGods:['After every five completed rounds, a Rat God intervenes for one round. Lunaris favours the lowest Attribute. Thanek doubles both stakes if possible. Verminus chooses the Attribute automatically, overriding the leader. Sabotage and Foresight cannot change a divine choice.','После каждых пяти завершённых раундов бог вмешивается на один раунд. Лунарис отдаёт победу меньшему значению. Танек удваивает обе ставки, если возможно. Верминус сам выбирает параметр независимо от очереди. Саботаж и Предвидение не меняют божественный выбор.'],
     rulesPick:['Pickpocket reveals the actual stolen rat for three seconds before it flies into the new deck. It never steals the active rat or a committed extra stake. Royal Challenge affects only the next round.','Карманник показывает украденную карту в течение трёх секунд, прежде чем она переместится в новую колоду. Он не крадёт активную крысу или уже назначенную дополнительную ставку. Королевский вызов действует только на следующий раунд.'],
-    solo:['Rat Trumps Plus · v1.1.1','Rat Trumps Plus · v1.1.1'],
+    solo:['Rat Trumps Plus · v1.2','Rat Trumps Plus · v1.2'],
     playOnline:['Play Online','Играть онлайн'],onlineTitle:['Play Online','Играть онлайн'],
     createRoom:['Create room','Создать комнату'],joinRoom:['Join room','Войти'],roomCode:['Room code','Код комнаты'],
     copyInvite:['Copy invite link','Копировать приглашение'],readyOnline:['Ready to play','Готов к игре'],

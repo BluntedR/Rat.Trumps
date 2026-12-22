@@ -1,67 +1,8 @@
-Rat Trumps Plus v1.0 build validation
-
-Solo rules, 1,000 matches:
-{
-  decisions: 13888,
-  comparisons: 11904,
-  bonus: 248,
-  numberComparisons: 20000
-}
-Repeated draws, double stakes, terminal ties, exact refill/recast, Pickpocket protections passed.
-{
-  matches: 1000,
-  wins: [ 0, 305, 695 ],
-  magic: [
-    {
-      Pickpocket: 1683,
-      Reinforcements: 1719,
-      Sabotage: 1666,
-      DoubleDown: 1671,
-      BloodMoon: 1725,
-      RoyalChallenge: 1650,
-      Foresight: 1571
-    },
-    {
-      RoyalChallenge: 1574,
-      Foresight: 1605,
-      DoubleDown: 1650,
-      Reinforcements: 1525,
-      Sabotage: 1557,
-      BloodMoon: 1581,
-      Pickpocket: 1647
-    }
-  ],
-  divine: { Lunaris: 3956, Verminus: 3869, Thanek: 3985 },
-  refilled: 17841,
-  total: 61930,
-  median: 47,
-  max: 314
-}
-
-Solo controller:
-{
-  completeControllerMatches: 25,
-  steps: 4667,
-  divine: 290,
-  refills: 432,
-  pathsChecked: 47
-}
-
-Online two-client simulated API (no PHP runtime):
-PASS: independent EN/RU controllers, lobby, hidden cards, both magic casts, reveal, settlement, reconnect and departure.
-
-Additional assertions passed: double stakes, mirrored outcome, victory/defeat, rematch.
-Artwork and permanent pack checked unchanged against v0.9.
-PHP CLI and Chromium executable unavailable: PHP/server and real-browser checks pending deployment.
-
-Rat Trumps Plus v1.1 update
-- Rules regression: PASS, 1,000 matches and special-rule assertions.
-- Solo controller: PASS, 25 complete simulated matches.
-- Two-client online mock API: PASS, including rematch and reconnect.
-- Music controller: PASS, lazy playback, scene transitions, cue ducking, persistent independent volumes, hidden tab, gallery wiring.
-- All six MP3 files decoded with FFmpeg. Total music payload about 1.3 MB.
-- Rules, roster, PHP source and artwork byte-identical to v1.0.
-- Real browser smoke test attempted; Chromium launcher exists but its binary is missing. Browser playback, visual layout and live PHP integration remain deployment checks.
-
-v1.1.1 master mute:
-PASS: both loop and divine cue pause and mute; repeated gestures do not restart sound; changing scene while muted does not play music; original independent volumes preserved; SFX gain remains zero even when a slider is adjusted during mute. Solo and mocked online controller regressions passed. Real browser playback not verified.
+Rat Trumps Plus v1.2
+PASS 1,000 rule simulations, 61,930 rounds.
+PASS 25 simulated solo controller matches and track changes without game or clock mutation.
+PASS two simulated online players, separate EN/RU music choices, rematch and reconnect.
+PASS mocked media elements, track rotation, preference persistence, mute during switching, scene continuity, ducking and visibility.
+PASS FFmpeg decoded the seven bundled MP3s. Three new themes measured within 0.1 LU of one another.
+PASS original art, rules, character data, online client and PHP payloads unchanged since 1.1.1.
+Browser smoke test attempted. Chromium executable unavailable. Visual layout, listening, browser-specific loop boundaries and live PHP hosting still need a real client test.

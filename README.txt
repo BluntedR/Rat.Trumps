@@ -1,23 +1,30 @@
-# Rat Trumps Plus — v1.1.1
+# Rat Trumps Plus — v1.2
 
 Original illustrated rat card game: solo against the AI or private online matches with a friend.
 
 [Русская версия правил и инструкции](README-RU.md)
 
-## v1.1.1 — Master mute fix
+## Version 1.2 — Choose your soundtrack
 
-The speaker now silences background music, divine music and effects together, without changing either volume slider. Upload the files from the v1.1.1 patch over v1.1; the artwork, music assets, rules and server need no updates.
+Click the track title at the top of the landing page, lobby or game table to cycle through the three themes. The selected score continues into a match without restarting. Each browser remembers its own choice, including when two friends play online.
 
-## v1.1 — Atmosphere and gallery
+| Track | Length | Instruments |
+|---|---|---|
+| Enchanted Kingdom | 3 min 17 s | Piano, harp, flute, oboe and strings |
+| The Rat Tavern | 3 min 18 s | Plucked strings, fiddle, whistle and tambourine |
+| Rise of the Rat Gods | 3 min 20 s | Horns, strings, choir and timpani |
 
-- Six original, locally hosted fantasy tracks: Moonlit Hall (menu/lobby), The Rat Court (match), The Heavens (divine intervention), Crowned (victory), Fallen Crown (defeat) and An Unfinished Tale (draw).
-- The first click or key press enables music, subject to browser autoplay policies. Tracks load on demand and pause in a hidden tab. Divine music temporarily lowers the match music; all audio is independent of gameplay and network acknowledgements.
-- Use the musical-note button for independent music and sound-effects volume; zero silences that channel. Settings are remembered locally. The speaker button mutes both channels instantly and restores the previous volume levels on unmute. Master mute is remembered locally; the audio settings also include a mute checkbox.
-- Gallery opens inside the current tab with a back arrow and does not discard a solo match. Online rules and gallery do not pause the shared timer.
-- No changes to card Attributes, rules, PHP, or the multiplayer protocol (still 1.0). Both players can update independently.
-- Audio is generated from original melodies and mathematical instruments; no external audio service, samples or music downloads are required beyond the bundled MP3s.
+Enchanted Kingdom is the default. Click or press a key to enable playback if the browser blocks autoplay. Only the selected track loads. The gods have a separate cue that lowers the backing track, and victory, defeat and a draw keep their own themes.
 
-**Upgrade Rat House:** upload the complete contents into the existing `RatTrumps/` folder, including `music/`. Open the game and refresh. Do not delete your hosting match-storage directory.
+The speaker mutes all audio. The sliders button opens the separate music and effects controls. Changing tracks respects mute. A hidden tab pauses the music.
+
+The gallery opens within the current tab and its back arrow returns to the game. The online clock continues while the gallery is open. The landing page also links back to Rat House.
+
+### Updating Rat House
+
+Extract the ZIP into the existing `RatTrumps/` folder, preserving subfolders and overwriting matching files. Leave the match storage folder alone. Refresh with Ctrl + Shift + R. Use the Update archive over v1.1.1, or the Full archive for a clean installation. PHP, gameplay rules and card data are unchanged.
+
+The three new compositions are rendered with FluidSynth and the TimGM6mb instrument bank by Tim Brechbill and David Bolton. The optional generation source is in `tools/score.py`. Only completed MP3s play in the game. The instrument bank is not included.
 
 ## Play
 
@@ -27,13 +34,13 @@ Extract the complete ZIP. Open `index.html` in a modern browser, or upload
 the files to GitHub Pages as before. No PHP server is needed for solo play.
 
 The splash screen opens first. Select **Play Solo**, read the rules or
-browse the gallery before dealing. RU / EN, the master speaker toggle and the musical-note audio settings work in both modes. Preferences are local to each browser.
+browse the gallery before dealing. RU / EN, the master speaker toggle and the audio sliders work in both modes. Preferences are local to each browser.
 
 ### Multiplayer on your existing hosting
 
 1. In your hosting file manager, create a new folder called
    `Test/RatTrumps` alongside the existing `Test/rat-connect.php` connection test.
-2. Upload and extract the contents of the complete v1.1 ZIP into that folder
+2. Upload and extract the contents of the complete v1.2 ZIP into that folder
    (including `art/`, `music/`, all HTML/CSS/JS, `rat-game.php` and `rat-stats.php`).
    The `tests/` directory and documentation are optional for the website.
    Ensure the files are directly inside RatTrumps, not a second nested folder.
@@ -227,6 +234,7 @@ for five seconds after arrival. Each god has a distinctive atmosphere.
 | `pack.js` | Fixed bilingual roster and Attributes |
 | `rules.js` | Independent engine: deals, spells, recharge, capture and AI |
 | `language.js` | English and Russian display strings |
+| `music.js`, `audio.css`, `music/` | Music player, controls and seven MP3s |
 | `game.js` | UI, solo clock, reusable animations and sound |
 | `online.js` / `online.css` | Online lobby, connection, mirrored table and sync |
 | `rat-game.php` / `rat-stats.php` | Private authoritative PHP API and fixed Attributes |
@@ -245,6 +253,7 @@ From the extracted folder with Node.js:
 ```sh
 node tests/check.cjs 1000
 node tests/flow.cjs
+node tests/music.cjs
 node tests/online-flow.cjs
 php tests/server.php
 ```
@@ -282,29 +291,36 @@ with a friend or family member, not competitive public hosting. Solo
 continues to work as a completely offline game. The existing original
 artwork and permanent card Attributes have not been changed.
 
-**v1.1 validation:** rules and solo controller regressions, two-client mock multiplayer and music controller tests passed. FFmpeg decoded all six tracks. A real-browser test could not run because the Chromium executable was missing; verify audio playback, gallery layout and live hosting in your browser. Original score source is optional in `tools/generate_music.py` (Python, NumPy, SciPy and FFmpeg; not required to play).
+**v1.2 validation.** Music switching and mute tests, 1,000 simulated games, 25 solo controller matches and the two-client mock server test passed. All seven MP3 files decoded. Chromium was missing, so browser playback, layout and live hosting were not verified.
 
 
-# Rat Trumps Plus — v1.1.1
+# Rat Trumps Plus — v1.2
 
 Оригинальная иллюстрированная карточная игра с крысами: одиночная игра против ИИ или приватная онлайн-игра с другом.
 
 [English rules and instructions](README.md)
 
-## v1.1.1 — Исправление выключения звука
+## Версия 1.2 — выбор музыки
 
-Динамик отключает фоновую музыку, музыку богов и звуковые эффекты. Регуляторы громкости сохраняют свои значения. Загрузите файлы патча поверх v1.1; менять изображения, музыку, правила и сервер не нужно.
+Нажмите кнопку с названием композиции вверху главного меню, лобби или игрового стола. Каждое нажатие переключает музыку по кругу. Мелодия продолжает играть с того же места, когда начинается матч. В онлайн-игре у каждого игрока свой выбор. Он сохраняется в браузере.
 
-## v1.1 — Атмосфера и галерея
+| Композиция | Время | Инструменты |
+|---|---|---|
+| Зачарованное королевство | 3 мин 17 с | Фортепиано, арфа, флейта, гобой и струнные |
+| Крысиная таверна | 3 мин 18 с | Щипковые струны, скрипка, свирель и бубен |
+| Восстание крысиных богов | 3 мин 20 с | Валторны, струнные, хор и литавры |
 
-- Шесть оригинальных музыкальных композиций: Moonlit Hall (меню и лобби), The Rat Court (матч), The Heavens (божественное вмешательство), Crowned (победа), Fallen Crown (поражение) и An Unfinished Tale (ничья).
-- Музыка включается после первого клика или нажатия клавиши, если это разрешено браузером. Композиции загружаются по необходимости. В скрытой вкладке музыка приостанавливается. Во время вмешательства богов громкость фоновой музыки снижается.
-- Кнопка с нотой открывает отдельные регуляторы громкости музыки и звуковых эффектов. Нулевое значение отключает соответствующий звук. Настройки сохраняются в браузере. Кнопка с динамиком отключает музыку и звуковые эффекты одновременно, не изменяя уровни громкости. При повторном нажатии прежние уровни восстанавливаются. Настройка сохраняется в браузере.
-- Галерея открывается в текущей вкладке, есть стрелка «Назад». Одиночный матч сохраняется. В онлайн-игре галерея и правила не останавливают общий таймер.
-- Параметры карт, правила, PHP и протокол мультиплеера (1.0) не изменены. Игроки могут обновить клиент независимо.
-- Музыка создана из оригинальных мелодий и синтезированных инструментов; внешние сервисы и сторонние аудиозаписи не используются.
+По умолчанию играет «Зачарованное королевство». Браузер может потребовать нажатия клавиши или клика для начала воспроизведения. Загружается только выбранная мелодия. Пока звучит тема богов, фоновая музыка становится тише. Для победы, поражения и ничьей сохранены отдельные мелодии.
 
-**Обновление Rat House:** загрузите содержимое архива в существующую папку `RatTrumps/`, включая `music/`. Обновите страницу. Не удаляйте папку хранения онлайн-игр.
+Кнопка с динамиком отключает весь звук. Кнопка с ползунками открывает настройки громкости музыки и эффектов. Переключение мелодии не отменяет отключение звука. В скрытой вкладке музыка приостанавливается.
+
+Галерея открывается в той же вкладке, стрелка возвращает в игру. В онлайн-матче общий таймер продолжает идти. В главном меню есть ссылка на Rat House.
+
+### Обновление Rat House
+
+Распакуйте архив в существующую папку `RatTrumps/`, сохранив структуру каталогов и заменив совпадающие файлы. Не удаляйте папку с данными матчей. Обновите страницу с помощью Ctrl + Shift + R. Для обновления с версии 1.1.1 достаточно архива Update. Для новой установки используйте архив Full. Файлы PHP, правила и карты не изменились.
+
+Музыка создана для игры. Три основные темы записаны с помощью FluidSynth и банка инструментов TimGM6mb (Tim Brechbill и David Bolton). Код для создания композиций находится в `tools/score.py`. Для запуска игры эти инструменты не требуются.
 
 ## Как запустить
 
@@ -320,7 +336,7 @@ artwork and permanent card Attributes have not been changed.
 
 1. В менеджере файлов хостинга создайте папку `Test/RatTrumps` рядом с
    существующим тестом связи `Test/rat-connect.php`.
-2. Загрузите и распакуйте в эту папку весь архив v1.1, включая
+2. Загрузите и распакуйте в эту папку весь архив v1.2, включая
    `art/`, `music/`, все HTML/CSS/JS, `rat-game.php` и `rat-stats.php`.
    Папка `tests/` и документация для сайта необязательны. Файлы должны
    быть непосредственно в RatTrumps, без дополнительной вложенной папки.
@@ -515,6 +531,7 @@ GitHub Pages не запускает PHP, поэтому для онлайн-и�
 | `pack.js` | Постоянные параметры и двуязычные данные крыс |
 | `rules.js` | Независимый движок: раздача, магия, зелье, захват и ИИ |
 | `language.js` | Английские и русские строки интерфейса |
+| `music.js`, `audio.css`, `music/` | Музыкальный проигрыватель, настройки и семь MP3 |
 | `game.js` | Интерфейс, одиночный таймер, анимации и звук |
 | `online.js` / `online.css` | Комнаты, связь, зеркальный стол и синхронизация |
 | `rat-game.php` / `rat-stats.php` | Сервер PHP и постоянные параметры |
@@ -533,6 +550,7 @@ GitHub Pages не запускает PHP, поэтому для онлайн-и�
 ```sh
 node tests/check.cjs 1000
 node tests/flow.cjs
+node tests/music.cjs
 node tests/online-flow.cjs
 php tests/server.php
 ```
@@ -569,4 +587,4 @@ PHP-тесты можно запустить на машине с PHP; опци�
 Одиночная игра работает локально без сервера. Все исходные изображения
 и постоянные параметры карт остались без изменений.
 
-**Проверка v1.1:** тесты правил, одиночной игры, двух клиентов на тестовом сервере и музыкального контроллера пройдены. FFmpeg успешно декодировал все шесть MP3. Реальный браузерный тест не запустился из-за отсутствия исполняемого файла Chromium; воспроизведение звука, галерею и работу на хостинге нужно проверить в браузере. Исходный код генерации музыки — `tools/generate_music.py`; для игры он не нужен.
+**Проверка версии 1.2.** Пройдены тесты переключения музыки и отключения звука, 1 000 матчей по правилам игры, 25 одиночных матчей с имитацией интерфейса и тест двух клиентов на имитаторе сервера. Все семь MP3 успешно декодированы. Проверка в реальном браузере не запустилась из-за отсутствия Chromium. Работа на хостинге и воспроизведение в браузере не проверялись.

@@ -48,6 +48,7 @@ async function wait(f,label,ms=20000){const end=Date.now()+ms;while(Date.now()<e
   const url='http://127.0.0.1:'+port+'/';
   A=client(url);B=client(url);
   await Promise.all([A.run('Online.open()'),B.run('Online.open()')]);
+  A.ids.onlineTrack.onclick();assert.equal(A.run('Music.index'),1);assert.equal(B.run('Music.index'),0);
   A.ids.createRoom.onclick();await wait(()=>A.ids.roomDisplay.textContent==='ABC234','create');
   B.ids.onlineLanguage.onclick();assert.equal(B.ids.playerName.textContent,'Вы');B.ids.roomCode.value='ABC234';B.ids.joinRoom.onclick();
   await wait(()=>!A.ids.onlineReady.disabled&&!B.ids.onlineReady.disabled,'join');
@@ -55,6 +56,9 @@ async function wait(f,label,ms=20000){const end=Date.now()+ms;while(Date.now()<e
   await wait(()=>[A,B].every(c=>c.run('s&&!locked&&onlineMode')),'deal');
   assert.equal(A.run('s.decks[0][0].name'),'Crumb');assert(B.run('s.decks[1].every(c=>c===null)'));
   assert(A.run('s.decks[1].every(c=>c===null)'));assert(A.run('s.hands[1].every(k=>k===true)'));
+  const unchanged=A.run('JSON.stringify(s)');A.ids.gameTrack.onclick();assert.equal(A.run('JSON.stringify(s)'),unchanged);
+  B.ids.gameTrack.onclick();assert.equal(A.run('Music.index'),2);assert.equal(B.run('Music.index'),1);
+  assert(B.ids.gameTrack.innerHTML.includes('Крысиная таверна'));
   A.cast('Foresight');await wait(()=>[A,B].every(c=>c.run("s.casts.some(c=>c.k==='Foresight')&&!locked")),'foresight');
   assert(A.run('s.decks[1][0]===null'));
   B.cast('Pickpocket');await wait(()=>[A,B].every(c=>c.run("s.casts.some(c=>c.k==='Pickpocket')&&!locked")),'pickpocket');
@@ -79,7 +83,7 @@ async function wait(f,label,ms=20000){const end=Date.now()+ms;while(Date.now()<e
   await wait(()=>[A,B].every(c=>c.run('s.round===1&&!s.fin&&!locked')),'rematch');
   B.close();C=client(url,B.storage,B.session);
   await wait(()=>C.run('s&&s.round===1&&!locked'),'session recovery');
-  assert.equal(C.ids.playerName.textContent,'Вы');
+  assert.equal(C.ids.playerName.textContent,'Вы');assert.equal(C.run('Music.index'),1);
   C.ids.home.onclick();C.ids.yes.onclick();await wait(()=>A.ids.onlineNotice.textContent.includes('left'),'peer leave');
   assert.deepEqual(errors,[]);
   console.log('PASS: independent EN/RU controllers, lobby, hidden cards, both magic casts, reveal, settlement, reconnect and departure.');

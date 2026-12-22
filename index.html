@@ -3,25 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rat Trumps Plus · v1.1.1</title>
-  <link rel="stylesheet" href="style.css?v=111">
-  <link rel="stylesheet" href="landing.css?v=111">
-  <script defer src="pack.js?v=111"></script>
-  <script defer src="rules.js?v=111"></script>
-  <script defer src="language.js?v=111"></script>
-  <script defer src="music.js?v=111"></script>
-  <script defer src="game.js?v=111"></script>
-  <link rel="stylesheet" href="audio.css?v=111">
-  <script defer src="online.js?v=111"></script>
-  <link rel="stylesheet" href="online.css?v=111">
+  <title>Rat Trumps Plus · v1.2</title>
+  <link rel="stylesheet" href="style.css?v=120">
+  <link rel="stylesheet" href="landing.css?v=120">
+  <script defer src="pack.js?v=120"></script>
+  <script defer src="rules.js?v=120"></script>
+  <script defer src="language.js?v=120"></script>
+  <script defer src="music.js?v=120"></script>
+  <script defer src="game.js?v=120"></script>
+  <link rel="stylesheet" href="audio.css?v=120">
+  <script defer src="online.js?v=120"></script>
+  <link rel="stylesheet" href="online.css?v=120">
 </head>
 <body>
   <section id="landing" aria-labelledby="landingTitle" class="landing">
     <div class="landing-top">
       <div class="landing-settings">
+        <button type="button" id="landingTrack" class="landing-setting track-skip" aria-live="polite"></button>
         <button id="landingLanguage" class="landing-setting" aria-label="Change language">RU</button>
         <button id="landingSound" class="landing-setting" aria-label="Mute all sound"></button>
-        <button id="landingAudio" class="landing-setting audio-button" aria-label="Audio settings">♫</button>
+        <button id="landingAudio" class="landing-setting audio-button" aria-label="Audio settings"></button>
       </div>
     </div>
     <div class="landing-content">
@@ -32,6 +33,7 @@
           <button id="landingOnline" class="landing-secondary" data-text="playOnline">Play Online</button>
           <button id="landingRules" class="landing-secondary" data-text="how">How to play</button>
           <a id="landingGallery" class="landing-secondary" href="Gallery.html?lang=en" data-text="cardGallery">Card Gallery</a>
+          <a class="landing-secondary" id="launcher" href="https://www.rathouse.co.uk/" data-text="backLauncher">← Back to Game Launcher</a>
         </div>
       </div>
       <div class="landing-art" aria-hidden="true">
@@ -41,7 +43,7 @@
     </div>
   </section>
   <section id="onlineLobby" class="online-lobby" hidden>
-    <div class="online-header"><button id="onlineBack" data-text="back">Back</button><div class="online-settings"><button id="onlineAudio" class="audio-button" aria-label="Audio settings">♫</button><button id="onlineLanguage">RU</button></div></div>
+    <div class="online-header"><button id="onlineBack" data-text="back">Back</button><div class="online-settings"><button type="button" id="onlineTrack" class="track-skip" aria-live="polite"></button><button id="onlineAudio" class="audio-button" aria-label="Audio settings"></button><button id="onlineLanguage">RU</button></div></div>
     <div class="online-panel">
       <h1 data-text="onlineTitle">Play Online</h1>
       <p id="onlineStatus" role="status"></p>
@@ -66,10 +68,11 @@
   <div id="gameScreen" hidden>
   <header>
     <h1><span class="crown" aria-hidden="true">♕</span> Rat Trumps <i>Plus</i></h1>
+    <button type="button" id="gameTrack" class="track-skip" aria-live="polite"></button>
     <div class="tally"><span id="round"></span><span id="pot"></span></div>
     <nav>
       <button id="language" aria-label="Change language">RU</button>
-      <button id="sound" aria-label="Mute all sound"></button><button id="gameAudio" class="audio-button" aria-label="Audio settings">♫</button>
+      <button id="sound" aria-label="Mute all sound"></button><button id="gameAudio" class="audio-button" aria-label="Audio settings"></button>
       <button id="help">Rules</button><button id="restart">New match</button><button id="home">Menu</button>
     </nav>
   </header>

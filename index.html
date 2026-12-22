@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rat Trumps Plus · v0.9</title>
-  <link rel="stylesheet" href="style.css?v=080">
-  <link rel="stylesheet" href="landing.css?v=090">
-  <script defer src="pack.js?v=080"></script>
-  <script defer src="rules.js?v=080"></script>
-  <script defer src="language.js?v=090"></script>
-  <script defer src="game.js?v=090"></script>
+  <title>Rat Trumps Plus · v1.0</title>
+  <link rel="stylesheet" href="style.css?v=100">
+  <link rel="stylesheet" href="landing.css?v=100">
+  <script defer src="pack.js?v=100"></script>
+  <script defer src="rules.js?v=100"></script>
+  <script defer src="language.js?v=100"></script>
+  <script defer src="game.js?v=100"></script>
+  <script defer src="online.js?v=100"></script>
+  <link rel="stylesheet" href="online.css?v=100">
 </head>
 <body>
   <section id="landing" aria-labelledby="landingTitle" class="landing">
@@ -24,14 +26,39 @@
         <h1 id="landingTitle" class="landing-title">Rat Trumps <i>Plus</i></h1>
         <div class="landing-actions">
           <button id="landingPlay" class="landing-primary" data-text="playSolo">Play Solo</button>
+          <button id="landingOnline" class="landing-secondary" data-text="playOnline">Play Online</button>
           <button id="landingRules" class="landing-secondary" data-text="how">How to play</button>
           <a id="landingGallery" class="landing-secondary" href="Gallery.html?lang=en" target="_blank" rel="noopener" data-text="cardGallery">Card Gallery</a>
+          <a class="landing-secondary" href="https://www.rathouse.co.uk/" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center;gap:.35em;flex-wrap:wrap;"><span lang="en">← Back to Game Launcher</span><span aria-hidden="true">·</span><span lang="ru">К выбору игр</span></a>
         </div>
       </div>
       <div class="landing-art" aria-hidden="true">
         <div class="cover-card cover-sun"><img src="art/rats/031.webp" alt=""></div>
         <div class="cover-card cover-moon"><img src="art/rats/032.webp" alt=""></div>
       </div>
+    </div>
+  </section>
+  <section id="onlineLobby" class="online-lobby" hidden>
+    <div class="online-header"><button id="onlineBack" data-text="back">Back</button><button id="onlineLanguage">RU</button></div>
+    <div class="online-panel">
+      <h1 data-text="onlineTitle">Play Online</h1>
+      <p id="onlineStatus" role="status"></p>
+      <div id="onlineEntry">
+        <button id="createRoom" class="landing-primary" data-text="createRoom">Create room</button>
+        <div class="online-join"><label for="roomCode" data-text="roomCode">Room code</label>
+          <div class="online-row"><input id="roomCode" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ABC234"><button id="joinRoom" data-text="joinRoom">Join room</button></div>
+        </div>
+      </div>
+      <div id="onlineRoom" hidden>
+        <div class="online-code-label" data-text="roomCode">Room code</div>
+        <div id="roomDisplay" class="online-code"></div>
+        <button id="copyInvite" data-text="copyInvite">Copy invite link</button>
+        <input id="inviteLink" type="text" readonly hidden aria-label="Invite link">
+        <div class="online-players"><div><strong data-text="you">You</strong><span id="onlineMe"></span></div><div><strong data-text="opponent">Opponent</strong><span id="onlinePeer"></span></div></div>
+        <button id="onlineReady" class="landing-primary" data-text="readyOnline">Ready to play</button>
+        <button id="onlineLeave" data-text="leaveMatch">Leave match</button>
+      </div>
+      <p class="online-help" data-text="onlineHelp">Share the invite with your opponent. Both players choose Ready to play.</p>
     </div>
   </section>
   <div id="gameScreen" hidden>
@@ -62,7 +89,7 @@
     <div class="actions">
       <button id="play" disabled>Play Attribute</button>
       <div id="timer" hidden><span id="timerLabel"></span><div class="timer-track"><span id="progress"></span></div></div>
-      <div id="last"></div>
+      <div id="last"></div><div id="onlineNotice" class="online-notice" hidden role="status"></div>
     </div>
   </main>
   </div>

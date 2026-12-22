@@ -1,4 +1,4 @@
-# Rat Trumps Plus — v0.8
+# Rat Trumps Plus — v0.9
 
 Original illustrated rat card game for one player against the AI.
 
@@ -8,12 +8,20 @@ Original illustrated rat card game for one player against the AI.
 
 Extract the complete ZIP and open `index.html` in a modern browser.
 For GitHub Pages, copy the complete contents into the repository root,
-including every subfolder. No installation or server is required.
+including every subfolder. If you have the small v0.9 splash update,
+extract it over the existing v0.8 files, retaining all other files
+and artwork. No installation or server is required.
+
+The title screen opens first. Read **How to play**, open the **Card Gallery**,
+or select **Play Solo** to deal the cards and start a match. No match,
+opponent action, spell or gameplay clock starts before that button.
 
 Choose **RU / EN** to switch languages. The preference is remembered where
 browser storage is available. The speaker button toggles sound.
 **Rules** opens the rules and pauses the game. **New match** asks for
-confirmation; refreshing the page starts a new deal. Use the illustrated
+confirmation; **Menu** asks before abandoning an unfinished match.
+The final result has a Main menu button. Refreshing returns to the splash
+screen without starting a new deal. Use the illustrated
 [gallery](Gallery.html) to browse the original 32 rats.
 
 ## The rules
@@ -95,6 +103,20 @@ for five seconds after arrival. Each god has a distinctive atmosphere.
 - **Verminus (emerald and violet):** a random Attribute is automatically selected for both
   players. Foresight and Sabotage cannot alter it.
 
+## v0.9 changes — splash-screen update
+
+- Main menu with the existing Ember King and Lunara artwork, Play Solo,
+  How to play, Card Gallery, language selection and sound controls.
+- No deck is generated, opponent acts, spell is cast or gameplay clock
+  is started before Play Solo.
+- Read rules and browse the gallery without a match running.
+- Return to the main menu from a match (with confirmation) or from its
+  final result. Refreshing now opens the menu rather than auto-dealing.
+- English and Russian throughout. Existing gameplay rules, Attribute
+  values, god selection and all artwork remain unchanged.
+- The small update ZIP contains only updated/new files; install it
+  over v0.8. Multiplayer is not yet included.
+
 ## v0.8 changes
 
 - Pickpocket now reveals the exact stolen rat, face-up, for three seconds
@@ -134,6 +156,7 @@ for five seconds after arrival. Each god has a distinctive atmosphere.
 | --- | --- |
 | `index.html` | Game page |
 | `style.css` | Responsive layout, cards and effects |
+| `landing.css` | Splash-screen layout and menu controls |
 | `pack.js` | Fixed bilingual roster and Attributes |
 | `rules.js` | Independent engine: deals, spells, recharge, capture and AI |
 | `language.js` | English and Russian display strings |
@@ -155,7 +178,8 @@ node tests/flow.cjs
 The first command verifies the rarity limits, all number comparisons,
 AI Foresight decisions, individual magic effects, refill timing,
 terminal edge cases and 1,000 seeded simulated full matches.
-The second validates timed controller flow, animated hold durations,
+The second validates the idle splash screen, pre-match rules, menu
+return, explicit start, timed controller flow, animated hold durations,
 English/Russian text, spell availability, exact stolen-card identity, all three
 divine themes and 25 complete matches.
 These checks do not replace a real browser visual and audio playtest.

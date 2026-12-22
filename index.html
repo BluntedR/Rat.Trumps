@@ -3,21 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rat Trumps Plus · v0.8</title>
+  <title>Rat Trumps Plus · v0.9</title>
   <link rel="stylesheet" href="style.css?v=080">
+  <link rel="stylesheet" href="landing.css?v=090">
   <script defer src="pack.js?v=080"></script>
   <script defer src="rules.js?v=080"></script>
-  <script defer src="language.js?v=080"></script>
-  <script defer src="game.js?v=080"></script>
+  <script defer src="language.js?v=090"></script>
+  <script defer src="game.js?v=090"></script>
 </head>
 <body>
+  <section id="landing" aria-labelledby="landingTitle" class="landing">
+    <div class="landing-top">
+      <div class="landing-settings">
+        <button id="landingLanguage" class="landing-setting" aria-label="Change language">RU</button>
+        <button id="landingSound" class="landing-setting" aria-label="Mute sounds"></button>
+      </div>
+    </div>
+    <div class="landing-content">
+      <div class="landing-copy">
+        <h1 id="landingTitle" class="landing-title">Rat Trumps <i>Plus</i></h1>
+        <div class="landing-actions">
+          <button id="landingPlay" class="landing-primary" data-text="playSolo">Play Solo</button>
+          <button id="landingRules" class="landing-secondary" data-text="how">How to play</button>
+          <a id="landingGallery" class="landing-secondary" href="Gallery.html?lang=en" target="_blank" rel="noopener" data-text="cardGallery">Card Gallery</a>
+        </div>
+      </div>
+      <div class="landing-art" aria-hidden="true">
+        <div class="cover-card cover-sun"><img src="art/rats/031.webp" alt=""></div>
+        <div class="cover-card cover-moon"><img src="art/rats/032.webp" alt=""></div>
+      </div>
+    </div>
+  </section>
+  <div id="gameScreen" hidden>
   <header>
     <h1><span class="crown" aria-hidden="true">♕</span> Rat Trumps <i>Plus</i></h1>
     <div class="tally"><span id="round"></span><span id="pot"></span></div>
     <nav>
       <button id="language" aria-label="Change language">RU</button>
       <button id="sound" aria-label="Mute sounds"></button>
-      <button id="help">Rules</button><button id="restart">New match</button>
+      <button id="help">Rules</button><button id="restart">New match</button><button id="home">Menu</button>
     </nav>
   </header>
   <main>
@@ -41,6 +65,7 @@
       <div id="last"></div>
     </div>
   </main>
+  </div>
   <div id="scene" hidden role="status"></div>
   <dialog id="modal"><div id="inside"></div><div id="modalButtons" class="modal-buttons"><button id="yes" class="primary" hidden>Deal again</button><button id="close">Resume</button></div></dialog>
 </body>

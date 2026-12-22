@@ -11,7 +11,9 @@ const icons=[
  'M12 12C-1 12 1 1 8 4 7-2 17 1 12 12c0-12 12-11 9-4 5 0 2 8-9 4 12 0 11 12 4 9 0 4-7 2-4-9C12 24 0 21 4 16c-6-1-2-8 8-4Zm0 0L2 22'
 ];
 const svg=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
-let s,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=false,audio;
+let s=null,locked=false,glimpse=false,remaining=0,duration=0,task=null,muted=false,audio;
+// The main menu owns no match, clock or card deal.
+let onMenu=true,frameId=null,artReady=false;
 const panel=$('modal'),scene=$('scene'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function installArt(){
   const files=['backs/Rat','backs/Magic','heavens/CloudLeft','heavens/CloudRight','heavens/Sky',
@@ -26,13 +28,14 @@ function back(kind){
 // One clock deals with every timed choice. Pausing never consumes a response window.
 let previous=performance.now();
 function frame(now){
+  if(onMenu){frameId=null;return}
   const step=Math.min(100,Math.max(0,now-previous));previous=now;
   if(task&&!panel.open&&!document.hidden){
     remaining-=step;
     $('progress').style.transform='scaleX('+Math.max(0,remaining/duration)+')';
     if(remaining<=0){const fire=task;task=null;fire()}
   }
-  requestAnimationFrame(frame);
+  if(!onMenu)frameId=requestAnimationFrame(frame);
 }
 function stop(){task=null;$('timer').hidden=true}
 function arm(ms,callback){
@@ -65,14 +68,21 @@ function tone(hz,end,seconds=.26,delay=0){
 const L=Language,t=L.t,attr=L.stat,sp=L.spell,who=p=>t(p?'opponent':'you'),lead=p=>t(p?'opponentChooses':'youChoose');
 const signed=n=>n>0?'+'+n:String(n);
 function soundIcon(){
-  $('sound').innerHTML=svg('M3 9h4l5-5v16l-5-5H3z '+(muted?'M16 9l6 6M16 15l6-6':'M16 8q4 4 0 8M19 5q7 7 0 14'));
-  $('sound').setAttribute('aria-label',t(muted?'enableSound':'muteSound'));
+  const icon=svg('M3 9h4l5-5v16l-5-5H3z '+(muted?'M16 9l6 6M16 15l6-6':'M16 8q4 4 0 8M19 5q7 7 0 14'));
+  for(const id of ['sound','landingSound']){
+    $(id).innerHTML=icon;$(id).setAttribute('aria-label',t(muted?'enableSound':'muteSound'));
+  }
 }
-$('sound').onclick=()=>{muted=!muted;soundIcon();unlock();tone(410,520)};
+function toggleSound(){muted=!muted;soundIcon();unlock();tone(410,520)}
+$('sound').onclick=$('landingSound').onclick=toggleSound;
 function staticLabels(){
   document.documentElement.lang=L.ru?'ru':'en-GB';
-  $('language').textContent=L.ru?'EN':'RU';$('language').setAttribute('aria-label',t('language'));
-  $('help').textContent=t('rules');$('restart').textContent=t('newMatch');
+  for(const id of ['language','landingLanguage']){
+    $(id).textContent=L.ru?'EN':'RU';$(id).setAttribute('aria-label',t('language'));
+  }
+  $('landingPlay').textContent=t('playSolo');$('landingRules').textContent=t('how');
+  $('landingGallery').textContent=t('cardGallery');$('landingGallery').href='Gallery.html?lang='+(L.ru?'ru':'en');
+  $('help').textContent=t('rules');$('restart').textContent=t('newMatch');$('home').textContent=t('menu');
   $('playerName').textContent=who(0);$('opponentName').textContent=who(1);
   document.querySelectorAll('[data-text]').forEach(el=>el.textContent=t(el.dataset.text));
   document.querySelectorAll('.vs').forEach(el=>el.textContent=t('vs'));
@@ -179,7 +189,7 @@ function render(fullPreview=[]){
   $('language').disabled=locked;
 }
 function lock(){
-  stop();locked=true;$('restart').disabled=true;$('language').disabled=true;$('play').hidden=true;
+  stop();locked=true;$('restart').disabled=true;$('home').disabled=true;$('language').disabled=true;$('play').hidden=true;
   document.querySelectorAll('.board button,#play').forEach(b=>b.disabled=true);
 }
 async function heavens(){
@@ -268,7 +278,7 @@ function timerLabel(){
   $('timerLabel').textContent=t(available?'reactionTime':s.phase==='thinking'?'opponentTime':s.phase==='result'?'gatherTime':'revealTime');
 }
 function resume(saved){
-  locked=false;$('restart').disabled=false;render();
+  locked=false;$('restart').disabled=false;$('home').disabled=false;render();
   const times={thinking:[5000,opponent],forced:[6000,forceChoice],reaction:[7000,reveal],
     result:[s.hands[0].some(k=>Rules.can(s,0,k))?6000:2200,collect]};
   const timing=times[s.phase];
@@ -389,7 +399,7 @@ async function ending(portraits){
     <div class="end-panel"><div class="kicker">${t('finished')}</div><h2>${t(w===0?'matchWin':w===1?'matchLoss':'matchDraw')}</h2>
     <div class="end-portrait"><img src="${card.file}" alt="${L.card(card,'name')}"></div><p>${t(w<0?'bothEmpty':'allCaptured')}</p>
     <div class="end-counts"><div>${who(0)}<b>${s.decks[0].length}</b></div><div>${who(1)}<b>${s.decks[1].length}</b></div>${s.pot.length?'<div>'+t('pot')+'<b>'+s.pot.length+'</b></div>':''}</div>
-    <button id="endAgain" class="end-again">${t('again')}</button></div>`;
+    <div class="end-actions"><button id="endAgain" class="end-again">${t('again')}</button><button id="endMenu" class="end-menu">${t('mainMenu')}</button></div></div>`;
   const panel=scene.querySelector('.end-panel');
   if(w===0){[392,494,587,784,880].forEach((n,i)=>tone(n,n*1.04,.55,i*.16))}
   else if(w===1){tone(196,98,1.3);tone(147,73,1.5,.4)}
@@ -398,9 +408,17 @@ async function ending(portraits){
   // The result never disappears on a timer; it stays until a new deal.
   resume();
   scene.querySelector('#endAgain').onclick=()=>{scene.hidden=true;scene.innerHTML='';start()};
+  scene.querySelector('#endMenu').onclick=returnHome;
   scene.querySelector('#endAgain').focus({preventScroll:true});
 }
 async function start(){
+  // Only an explicit Play Solo or confirmed new deal reaches this function.
+  if(onMenu){
+    onMenu=false;$('landing').hidden=true;$('gameScreen').hidden=false;
+    if(!artReady){installArt();artReady=true}
+    previous=performance.now();
+    if(frameId===null)frameId=requestAnimationFrame(frame);
+  }
   lock();scene.hidden=true;scene.innerHTML='';s=Rules.game();glimpse=false;
   for(const p of [0,1])$('rat'+p).removeAttribute('style');
   render();
@@ -410,28 +428,41 @@ async function start(){
 }
 $('rat0').onclick=e=>{
   const b=e.target.closest('button');
-  if(locked||!b||b.disabled||s.phase!=='choose')return;
+  if(onMenu||locked||!b||b.disabled||s.phase!=='choose')return;
   s.selected=Number(b.dataset.stat);tone(345,395,.09);render();
   $('rat0').querySelector('[data-stat="'+s.selected+'"]').focus({preventScroll:true});
 };
 $('hand0').onclick=async e=>{
   const k=e.target.closest('button')?.dataset.spell;
-  if(locked||!Rules.can(s,0,k))return;
+  if(onMenu||locked||!Rules.can(s,0,k))return;
   const saved=task?{phase:s.phase,remaining,duration}:null;
   await spell(0,k);resume(saved);
 };
-$('play').onclick=()=>{if(!locked)s.fin?start():confirmAttribute()};
-function showModal(html,confirm=false){
-  $('inside').innerHTML=html;$('yes').hidden=!confirm;$('yes').textContent=t('deal');$('close').textContent=t(confirm?'cancel':'resume');
+$('play').onclick=()=>{if(!onMenu&&!locked)s.fin?start():confirmAttribute()};
+function returnHome(){
+  stop();onMenu=true;s=null;locked=false;glimpse=false;
+  if(frameId!==null){cancelAnimationFrame(frameId);frameId=null}
+  scene.hidden=true;scene.innerHTML='';
+  $('gameScreen').hidden=true;$('landing').hidden=false;
+  staticLabels();$('landingPlay').focus({preventScroll:true});
+}
+function showModal(html,action=null,confirmLabel='deal'){
+  $('inside').innerHTML=html;$('yes').hidden=!action;$('yes').textContent=t(confirmLabel);
+  $('close').textContent=t(action?'cancel':onMenu?'back':'resume');
+  $('yes').onclick=()=>{if(action){panel.close();action()}};
   panel.showModal();pauseAnimations();
 }
 panel.onclose=resumeAnimations;$('close').onclick=()=>panel.close();
-$('restart').onclick=()=>{if(!locked)showModal('<h2>'+t('newQuestion')+'</h2><p>'+t('newWarning')+'</p>',true)};
-$('yes').onclick=()=>{panel.close();start()};
-$('help').onclick=()=>showModal(`<h2>${t('how')}</h2><p>${t('rulesStart')}</p><p>${t('rulesDraw')}</p><p>${t('rulesNoice')}</p>
+$('restart').onclick=()=>{if(!onMenu&&!locked)showModal('<h2>'+t('newQuestion')+'</h2><p>'+t('newWarning')+'</p>',start)};
+$('home').onclick=()=>{if(!onMenu&&!locked)showModal('<h2>'+t('leaveQuestion')+'</h2><p>'+t('newWarning')+'</p>',returnHome,'leaveMatch')};
+const showRules=()=>showModal(`<h2>${t('how')}</h2><p>${t('rulesStart')}</p><p>${t('rulesDraw')}</p><p>${t('rulesNoice')}</p>
   <h3>${t('ratMagic')}</h3><p>${t('rulesMagic')}</p><p>${t('rulesCharge')}</p>
   <ul>${Object.keys(spells).map(k=>{const [name,effect,when]=sp(k);return '<li><strong>'+name+'</strong> · '+effect+' '+when+'</li>'}).join('')}</ul>
   <p>${t('rulesPick')}</p><h3>${t('divine')}</h3><p>${t('rulesGods')}</p>
   <p><a href="Gallery.html?lang=${L.ru?'ru':'en'}" target="_blank" rel="noopener">${t('gallery')}</a></p><p>${t('solo')}</p>`);
-$('language').onclick=()=>{if(locked||panel.open)return;L.toggle();staticLabels();render();if(task)timerLabel()};
-requestAnimationFrame(frame);staticLabels();installArt();start();
+$('help').onclick=$('landingRules').onclick=showRules;
+function toggleLanguage(){if(locked||panel.open)return;L.toggle();staticLabels();if(!onMenu){render();if(task)timerLabel()}}
+$('language').onclick=$('landingLanguage').onclick=toggleLanguage;
+$('landingPlay').onclick=()=>{if(onMenu&&!panel.open)start()};
+// A fresh visit only displays the menu. Do not start a match or a clock here.
+staticLabels();

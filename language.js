@@ -4,6 +4,7 @@ const Language=(()=>{
   let ru=false;
   try{ru=localStorage.getItem('rat-trumps-language')==='ru'}catch{}
   const words={
+    playSolo:['Play Solo','Одиночная игра'],cardGallery:['Card Gallery','Галерея карт'],mainMenu:['Main menu','Главное меню'],menu:['Menu','Меню'],back:['Back','Назад'],leaveQuestion:['Return to the main menu?','Вернуться в главное меню?'],leaveMatch:['Leave match','Выйти из игры'],
     ratMagic:['Rat Magic','Крысиная магия'],you:['You','Вы'],opponent:['Opponent','Соперник'],
     rules:['Rules','Правила'],newMatch:['New match','Новая игра'],resume:['Resume','Продолжить'],
     cancel:['Cancel','Отмена'],deal:['Deal again','Новая раздача'],language:['Switch to Russian','Переключить на английский'],
@@ -58,7 +59,7 @@ const Language=(()=>{
     rulesCharge:['After all three spells are spent, the bottom slot becomes a potion. Each of the next three completed rounds fills one segment. Once full, a new random spell is revealed to its owner. Casting it drains the potion and starts this cycle again. The top two slots stay spent.','Когда все три заклинания потрачены, нижняя ячейка превращается в зелье. Каждый из следующих трёх завершённых раундов заполняет один сегмент. После заполнения владельцу открывается новое случайное заклинание. Применение опустошает зелье и запускает цикл заново. Две верхние ячейки остаются пустыми.'],
     rulesGods:['After every five completed rounds, a Rat God intervenes for one round. Lunaris favours the lowest Attribute. Thanek doubles both stakes if possible. Verminus chooses the Attribute automatically, overriding the leader. Sabotage and Foresight cannot change a divine choice.','После каждых пяти завершённых раундов бог вмешивается на один раунд. Лунарис отдаёт победу меньшему значению. Танек удваивает обе ставки, если возможно. Верминус сам выбирает параметр независимо от очереди. Саботаж и Предвидение не меняют божественный выбор.'],
     rulesPick:['Pickpocket reveals the actual stolen rat for three seconds before it flies into the new deck. It never steals the active rat or a committed extra stake. Royal Challenge affects only the next round.','Карманник показывает украденную карту в течение трёх секунд, прежде чем она переместится в новую колоду. Он не крадёт активную крысу или уже назначенную дополнительную ставку. Королевский вызов действует только на следующий раунд.'],
-    solo:['Rat Trumps Plus · Solo v0.8','Rat Trumps Plus · Одиночная игра v0.8']
+    solo:['Rat Trumps Plus · Solo v0.9','Rat Trumps Plus · Одиночная игра v0.9']
   };
   const statRu=['Сила','Интеллект','Ловкость','Защита','Магия','Удача'];
   const spellRu={

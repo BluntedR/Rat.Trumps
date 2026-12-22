@@ -1,4 +1,4 @@
-// Original character records with six fixed STATS in display order.
+// Every rat has six permanent attributes. Rarity sets its natural upper limit.
 const RATS = [
   {
     "id": "001",
@@ -46,7 +46,7 @@ const RATS = [
     "rarity_ru": "Обычная",
     "role_ru": "Кузнец",
     "stats": [
-      86,
+      75,
       42,
       18,
       53,
@@ -84,7 +84,7 @@ const RATS = [
     "stats": [
       21,
       32,
-      98,
+      75,
       14,
       5,
       39
@@ -154,7 +154,7 @@ const RATS = [
     "rarity_ru": "Обычная",
     "role_ru": "Дровосек",
     "stats": [
-      76,
+      75,
       17,
       27,
       42,
@@ -263,7 +263,7 @@ const RATS = [
     "role_ru": "Часовщик",
     "stats": [
       14,
-      96,
+      85,
       24,
       44,
       35,
@@ -411,7 +411,7 @@ const RATS = [
       14,
       76,
       23,
-      97
+      92
     ]
   },
   {
@@ -445,7 +445,7 @@ const RATS = [
       83,
       36,
       53,
-      95,
+      92,
       22,
       49
     ]
@@ -550,7 +550,7 @@ const RATS = [
     "rarity_ru": "Легендарная",
     "role_ru": "Владыка солнца",
     "stats": [
-      99,
+      100,
       75,
       31,
       92,
@@ -572,9 +572,8 @@ const RATS = [
       93,
       66,
       62,
-      99,
+      100,
       74
     ]
   }
-].map(r => Object.freeze({...r, stats:Object.freeze(r.stats)}));
-Object.freeze(RATS);
+];

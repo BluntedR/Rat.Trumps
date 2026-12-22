@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Rat Trumps Plus · v0.6</title>
-  <link rel="stylesheet" href="style.css?v=060">
-  <script defer src="pack.js?v=060"></script>
-  <script defer src="rules.js?v=060"></script>
-  <script defer src="game.js?v=060"></script>
+  <title>Rat Trumps Plus · v0.7</title>
+  <link rel="stylesheet" href="style.css?v=070">
+  <script defer src="pack.js?v=070"></script>
+  <script defer src="rules.js?v=070"></script>
+  <script defer src="language.js?v=070"></script>
+  <script defer src="game.js?v=070"></script>
 </head>
 <body>
   <header>
     <h1><span class="crown" aria-hidden="true">♕</span> Rat Trumps <i>Plus</i></h1>
     <div class="tally"><span id="round"></span><span id="pot"></span></div>
     <nav>
+      <button id="language" aria-label="Change language">RU</button>
       <button id="sound" aria-label="Mute sounds"></button>
       <button id="help">Rules</button><button id="restart">New match</button>
     </nav>
@@ -23,23 +25,23 @@
       <div id="law"></div><h2 id="status"></h2><div id="note"></div>
     </section>
     <div class="board">
-      <div class="label left">Rat Magic</div>
-      <div class="seat" id="seat0">You <span id="deck0"></span></div>
-      <div class="seat" id="seat1">Opponent <span id="deck1"></span></div>
-      <div class="label right">Rat Magic</div>
+      <div class="label left" data-text="ratMagic">Rat Magic</div>
+      <div class="seat" id="seat0"><strong id="playerName">You</strong> <span id="deck0"></span></div>
+      <div class="seat" id="seat1"><strong id="opponentName">Opponent</strong> <span id="deck1"></span></div>
+      <div class="label right" data-text="ratMagic">Rat Magic</div>
       <section class="hand" id="hand0" aria-label="Your Rat Magic"></section>
       <article id="rat0" class="rat" aria-label="Your rat"></article>
-      <div class="versus" aria-hidden="true"><span>VS</span></div>
+      <div class="versus"><span class="vs">VS</span><div id="drawPile" class="draw-pile" hidden></div></div>
       <article id="rat1" class="rat" aria-label="Opponent's rat"></article>
       <section class="hand" id="hand1" aria-label="Opponent's Rat Magic"></section>
     </div>
     <div class="actions">
-      <button id="play" disabled>Play STAT</button>
-      <div id="timer" hidden><span id="progress"></span></div>
+      <button id="play" disabled>Play Attribute</button>
+      <div id="timer" hidden><span id="timerLabel"></span><div class="timer-track"><span id="progress"></span></div></div>
       <div id="last"></div>
     </div>
   </main>
   <div id="scene" hidden role="status"></div>
-  <dialog id="modal"><div id="inside"></div><button id="close">Resume</button></dialog>
+  <dialog id="modal"><div id="inside"></div><div id="modalButtons" class="modal-buttons"><button id="yes" class="primary" hidden>Deal again</button><button id="close">Resume</button></div></dialog>
 </body>
 </html>

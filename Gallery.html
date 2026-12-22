@@ -375,7 +375,7 @@ const rats=[
 ];
 const $=q=>document.querySelector(q);
 const tiers=[...new Set(rats.map(x=>x.rarity))], colours=['#bdc9d6','#72d9a6','#7fbcff','#d7a2ff','#ffcd64'];
-let ru=false,tier=-1,shown=[],pos=0;
+let ru=new URLSearchParams(location.search).get('lang')==='ru',tier=-1,shown=[],pos=0;
 function label(x,field){return x[ru?field+'_ru':field]}
 function colour(x){return colours[tiers.indexOf(x.rarity)]}
 function paint(){
